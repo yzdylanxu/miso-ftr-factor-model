@@ -1,0 +1,15 @@
+/data/
+/data_acquired/
+/.venv/
+/work/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+/.aws/
+*.pem
+*.key
+/results/*
+!/results/*.csv
+!/results/summary.json

@@ -1,0 +1,45 @@
+{
+  "auction_products": 41,
+  "auction_awards": 2773599,
+  "auction_price_matches": 2773599,
+  "auction_price_mae": 0.0023488597095982933,
+  "auction_price_max_abs_error": 0.0050000000903764,
+  "prompt_awards": 635582,
+  "prompt_eligible_awards": 637812,
+  "prompt_match_rate": 0.9965036719284053,
+  "prompt_mw_match_rate": 0.9968487523745365,
+  "all_matched_buy_awards": 1509070,
+  "prompt_target_profit_dollars": 35719230.36895788,
+  "prompt_profit_per_mwh_mw_hour_weighted": 0.04640523927624629,
+  "positive_months": 7,
+  "award_weighted_mean_profit": 0.055520508740458885,
+  "award_weighted_positive_profit": 0.5127709721168945,
+  "award_weighted_negative_price": 0.4978382018370564,
+  "award_weighted_zero_price": 0.009394539178264901,
+  "holdout_nodal": {
+    "slices": 10,
+    "pooled_rmse": {
+      "zero": 11.470298754764238,
+      "mean": 10.719883022350752,
+      "ols": 818.8353912368904,
+      "ridge": 7.840937768108253
+    }
+  },
+  "holdout_paths": {
+    "slices": 14,
+    "pooled_rmse": {
+      "zero": 7.445462635007989,
+      "mean": 7.406079182972011,
+      "ridge": 6.1863955584158825
+    }
+  },
+  "auction_projection": {
+    "slices": 46,
+    "pooled_rmse": {
+      "baseline": 2570.2525281057997,
+      "physical": 750.3910323106766,
+      "pca": 736.0548333693617
+    },
+    "physical_wins_vs_statistical": 0
+  }
+}
