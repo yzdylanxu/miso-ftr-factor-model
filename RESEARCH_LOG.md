@@ -53,3 +53,28 @@ Source conventions were checked against the official [archive](https://www.misoe
 ## 2026-12-02 · Five-year design and next experiment
 
 The [design note](research/FIVE_YEAR_DESIGN.md) specifies partitioned ingestion, coverage masks, sparse constraints, bounded estimation blocks, and paired holdouts. This session implements acquisition and audits. The next experiment is to build and reconcile a single year of normalized storage against the independent payoff checks, then audit constraint identities and estimate the effect of alternative duplicate policies before running five-year rolling reconstructions.
+
+## 2026-12-02 · Five-year prompt panel and rolling optimization
+
+For the Sunday poster deadline, implemented a year-by-year pandas loader and sparse SciPy constraint matrices. Deferred Parquet migration and detailed constraint identity adjudication. The original v0.1 run remains the reconciliation target. Commands appear under “Rolling experiment for the poster” in the README.
+
+### Panel and data corrections
+
+- Parse thousands separators before numeric conversion. On April 6, 2024 the pilot lost four quoted MCC values at NSP.CEDARFAL in HE15, HE16, HE18 and HE19. The corrected panel recovers 26 off-peak awards and $27,130.76 of target profit. Matched all 635,582 original prompt FTRIDs and checked direction, class, MW, price, and hours on each. Float64 arithmetic changes their combined profit by −$0.19. The corrected 2024 total is $35,746,360.94 on 635,608 awards.
+- The 2023 Q2 archive had MCC on every calendar date but lacked 1,305 nodes on April 24 and 25. The initial April match was 10,342 of 42,806. Both [daily reports](research/april-sources.csv) had complete coverage and agreed exactly on 51,696 overlapping node-hours. Fill only missing cells in the derived panel. The [cross-check](research/april-gap-checks.csv) records 62,640 filled node-hours. All 42,806 April awards now match. Refit the affected delivery and training windows with `rolling_factors.py --start 2023-04 --end 2024-05`.
+- Final coverage is 2,811,142 of 2,819,354 awards, 99.71% by record and 99.71% by MW. Summed gross contractual profit is $262.62 million, $0.07433 per applicable MW-hour, positive in 46 of 60 months. These are gross award targets subject to funding and portfolio limitations. The market series in the panel uses MW-weighted dollar profits. A percentage-return benchmark requires a distinct economic denominator.
+- Summed same-ID/hour prices provisionally, with 371 rows involved across 2020–2025. Excluded the 626 blank-ID rows in 2020 from exposure estimation. See [annual diagnostics](research/constraint-years.csv). Record counts alone do not bound the impact of a few high-price observations.
+
+### Optimization experiment
+
+For each delivery month, freeze a trailing 12-month estimation window ending two calendar months before delivery. January 2021 has 11 months because the warmup starts in January 2020. The omitted intervening month is a timing buffer. Exact bid cutoffs and historical data vintages remain unverified. Use the pilot's λ = 10,000 and K = 20 as fixed exploratory settings. The earlier pilot selected λ using May 2024, so the retrospective exercise includes parameter-selection overlap.
+
+Ridge and a uniform ±1 box-constrained ridge QP use the same signed prices and complete estimation nodes. Treat the bounds as regularization of effective sensitivities, including composite constraints. The QP was active in 46 of 60 windows. The largest projected-gradient residual on adjusted columns was 2.69e-7 or smaller. Pooled conditional nodal RMSE was $14.8039/MWh for the historical mean, $10.3497 for ridge and $10.3464 for the QP. The QP improved on ridge in 15 months. Excluding February 2021, the largest ridge-error month, the pooled errors were $9.1736 and $9.1725. The improvement is economically small.
+
+### Factor payoffs and remaining pricing question
+
+Form uncentered rank-20 nodal bases from the two fitted MCC matrices and directly from observed reference-adjusted MCC. Align each rolling basis to its own January 2021 anchor by orthogonal Procrustes on common training nodes. Alignments preserve the fit within a subspace. The median bounded-basis overlap with its anchor was 0.515, measured by the sum of singular values of the common-node cross-product divided by rank. Individual mode interpretations can drift substantially.
+
+Fit peak and off-peak separately because their delivery hours and auction prices differ. The 360 sets of contemporaneous slopes span 60 months, two classes and three bases. The [pooled comparison](research/rolling-summary.json) uses identical held-out nodes for each specification and separate training-only slope estimates. Statistical SVD has the lowest nodal target-profit RMSE at $3.0713/MWh, versus $3.0887 for ridge and $3.0888 for the QP. Bounded physical wins 33 of 120 class-month comparisons. This outcome differs from the pilot's auction-price-only reconstruction target.
+
+The next pricing experiment should use a common set of test portfolios, with factor construction and evaluation on disjoint nodes or paths to reduce mechanical fit. Report the MW-weighted dollar-profit benchmark on the same sample. Assess alphas, factor uncertainty, and sensitivity to portfolio formation with dependence across classes and months. Alignment makes slope averages computable, while changing economic exposures and the arbitrary choice of anchor limit a direct premium interpretation. With 60 time observations, rank 20 is costly for time-series inference. Preselect a parsimonious specification before evaluating alphas.

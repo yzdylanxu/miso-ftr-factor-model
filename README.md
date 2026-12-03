@@ -89,3 +89,32 @@ Only load pickle files you generated yourself. The included small CSV and JSON o
 - Historical annual binding constraint files are final revised snapshots; the training timestamps are chronological but this is not a vintage-controlled point-in-time test. July auction and later are used for projection with basis fixed before June; exact auction bid/clearing dates and report availability must be verified for future predictive tests.
 - `pca` column is an uncentered SVD baseline (not conventional mean-centered PCA). Auction projection pools products with different durations; compare paired errors or normalize by delivery hours in a follow-up. Closely related pricing nodes can land on opposite sides of the held-out split; grouped geographic tests are needed.
 - Twelve prompt months (only seven with June–December physical holdout) are insufficient for robust CAPM alpha comparisons or Fama–MacBeth inference. No risk premium, investment profitability, or CAPM superiority is claimed. Extend history and construct comparable market and risk-factor benchmarks before inference.
+
+## Rolling experiment for the poster
+
+Run the pilot reproduction above first. The five-year panel reconciliation reads its regenerated award panel. Supply the two additional daily reports listed in [the supplemental manifest](research/april-sources.csv), or retrieve them with the first command after network approval. Run the remaining commands offline.
+
+```bash
+.venv/bin/python scripts/april_reports.py --fetch
+.venv/bin/python build_panel.py
+VECLIB_MAXIMUM_THREADS=4 OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 .venv/bin/python rolling_factors.py
+.venv/bin/python summarize_rolling.py
+.venv/bin/python -m unittest discover -s tests
+```
+
+The loader processes a year at a time, reads nested ZIPs and the 2021 Q2 workbook, and stores float64 MCC, sparse signed constraint prices, prompt awards, and nodal target profit by month under `work/monthly/`. Keep these local pickles trusted and machine-generated. Each award retains its dates, auction label, class and endpoints. The prompt sample requires exact full-month start and end dates. The script verifies the auction price identity before selecting positive-MW PTP obligation buys. An endpoint must have every applicable class hour. Monthly MW-weighted profit and MW-hour-weighted profit correspond to different weightings.
+
+The rolling script stores monthly node loadings and diagnostics in `work/rolling/`. Use `--start YYYY-MM --end YYYY-MM` to recompute a contiguous subset after an initial run. Refit all windows affected by any data revision, including the first window and every alignment if the January 2021 anchor changes. Use a full run after changing model settings. The aggregate tables use all available monthly caches.
+
+For the exposure QP, let M contain signed hourly shadow prices, C contain MCC relative to INDIANA.HUB, and B contain constraint-by-node coefficients. Minimize
+
+```text
+0.5 ||C - M B||²_F + 0.5 λ ||B||²_F
+subject to -1 ≤ B[k,n] ≤ 1 and B[:,reference] = 0.
+```
+
+The reference column has a zero target, so positive ridge regularization fixes its unique optimum at zero. All nodes share the same positive-definite Hessian. The active-set solver starts at ridge and solves for the active bounds with the correct multipliers, adjusting correlated free coefficients. The solver checks the projected gradient. Unit tests compare the result to independent bounded least squares. Use the common box as a sensitivity assumption on effective exposures. Combined constraints and network changes complicate a literal engineering interpretation.
+
+For each month and class, the dependent variable is the sum of applicable MCC **plus** MISO's published auction nodal shadow price, divided by class hours. Auction clearing price equals source shadow price minus sink shadow price. A sink-minus-source difference of the dependent variable therefore gives path profit up to auction rounding. Each cross-sectional regression includes an intercept to absorb reference shifts. Slopes in [rolling-scores.csv](research/rolling-scores.csv) use all matched nodes. A separate fit with about 20% of nodes withheld provides the reported spatial RMSE. Apply each slope to the corresponding sink-minus-source loading. These slopes use unit-norm nodal patterns and can change scale with node availability.
+
+See [the research log](RESEARCH_LOG.md) for the window, alignment, limitations, and results. The [monthly panel summary](research/prompt-60.csv), [2024 reconciliation](research/prompt-reconciliation.csv), [QP diagnostics](research/rolling-fit.csv), and [pooled results](research/rolling-summary.json) are small tracked files.
