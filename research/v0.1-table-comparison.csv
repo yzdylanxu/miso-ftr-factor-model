@@ -1,0 +1,12 @@
+file,rows,status
+auction_audit.csv,41,pass
+auction_projection.csv,46,pass
+constraint_audit.csv,1,pass
+duplicate_constraints.csv,69,pass
+holdout_nodal.csv,10,pass
+holdout_paths.csv,14,pass
+matrix_audit.csv,1,pass
+panel_coverage.csv,82,pass
+prompt_summary.csv,12,pass
+ridge_tuning.csv,5,pass
+summary.json,31,pass

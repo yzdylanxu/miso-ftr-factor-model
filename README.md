@@ -1,20 +1,49 @@
-# MISO FTR research pilot v0.1
+# A Power System Factor Model for Financial Transmission Rights
 
 This is a reproducible empirical research pilot for the proposal *A Power System Factor Model for Financial Transmission Rights* (November 2026). It is not an investment strategy or a simulation of executable returns. The dependent variable is contractual target profit, not actual settlement cash flows.
 
-## Setup
+The original SPP proposal motivated the factor model. The empirical pilot uses MISO public reports. The [research log](RESEARCH_LOG.md) records the baseline reproduction and acquisition audit. The [five-year design](research/FIVE_YEAR_DESIGN.md) covers the next implementation stage.
 
-Place the scripts and requirements in `/project/` and all original uploaded ZIP/CSV files (still zipped) in `/project/data/`. A relative directory named `project` works equally well on any OS. From the project root:
+## Reproduce the preserved v0.1 pilot
+
+Put the original ZIP and CSV files in `data/`. Use Python 3.13 and run from the project root. The staging command checks the original input hashes and gives v0.1 the exact subset it expects through symlinks. Use this subset because the pilot globs also match files added after v0.1.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 python run_analysis.py
-python summarize.py
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt -r requirements-acquisition.txt
+.venv/bin/python scripts/check_baseline.py stage
+mkdir -p work/v0.1-reproduction
+VECLIB_MAXIMUM_THREADS=4 OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 \
+  .venv/bin/python -u run_analysis.py --data work/v0.1-inputs --out work/v0.1-reproduction \
+  > work/v0.1-reproduction/run.log 2>&1
+.venv/bin/python summarize.py --out work/v0.1-reproduction
+.venv/bin/python scripts/check_baseline.py compare
+.venv/bin/python scripts/audit_baseline.py
+.venv/bin/python scripts/check_payoffs.py
+.venv/bin/python -m unittest discover -s tests -v
 ```
 
-Tested with Python 3.13.5 and the pinned packages. On Windows, activate with `.venv\Scripts\activate` and run `python run_analysis.py` normally. You can specify other folders with `python run_analysis.py --data /path/to/data --out /path/to/results` and `python summarize.py --out /path/to/results`. The pipeline is deliberately fixed to the current 2024–Q1 2025 sample; change chronological splits deliberately for future samples. Allow several GB RAM and at least 300 MB free disk for generated results, in addition to the raw data.
+The supplied scripts and checkpoint are in local Git commit `a18dda7`. The rerun used arm64 macOS and Python 3.13.7. Supplied tables are in `results/`, and regenerated outputs, including the full panel and model, go in `work/v0.1-reproduction/`. Allow several GB RAM and at least 300 MB of free disk in addition to the data.
+
+## Audit and acquire MISO reports
+
+The [data manifest](DATA_MANIFEST.csv) covers 2021–2025 prompt-month inputs, the 2020 day-ahead warmup, and the December 2020 monthly auction with early-2021 delivery. [Raw inventory](research/raw-inventory.csv) also lists the supplied annual-auction supplement, daily sample, and 2026 files outside the primary sample.
+
+```bash
+# Offline audit and manifest. The first run streams report contents.
+.venv/bin/python scripts/acquire_miso.py
+.venv/bin/python scripts/inventory_raw.py
+
+# After approval for network access, fetch a bounded sample of missing files.
+.venv/bin/python scripts/acquire_miso.py --fetch --only bc-2020 lmp-2020 --limit 2
+
+# After sample validation, retrieve remaining missing report keys.
+.venv/bin/python scripts/acquire_miso.py --fetch
+```
+
+Downloads go to `data_acquired/`, using validated temporary files and a publish operation that preserves any existing file. The script checkpoints after each report and skips verified files on retry. It caches content checks by SHA-256 under `work/acquisition/` and records network outcomes in `work/acquisition/attempts.jsonl`. Use one acquisition process per destination and state directory. Add `--daily-fallback` to enumerate missing LMP dates as daily report candidates, optionally with `--only daily-YYYY-MM-DD` for bounded requests.
+
+The manifest distinguishes URLs verified by download from URLs inferred from local filenames. Its coverage checks confirm report schemas, MCC dates, days with reported constraint records, and the actual delivery windows of monthly auction products. Blank-ID rows and missing day evidence remain explicit. Individual node-hour completeness, constraint identity, point-in-time publication, and funding eligibility require downstream checks. The [MISO Archive](https://www.misoenergy.org/markets-and-operations/real-time--market-data/market-report-archives/) lists the 2020 MCC and constraint bundles under monthly wrapper names even though their coverage is annual.
 
 ## Data and code
 

@@ -10,6 +10,5 @@ __pycache__/
 /.aws/
 *.pem
 *.key
-/results/*
-!/results/*.csv
-!/results/summary.json
+# The supplied v0.1 files are already tracked. Ignore additional generated outputs.
+/results/

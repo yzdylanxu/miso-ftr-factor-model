@@ -1,0 +1,9 @@
+# MISO FTR research instructions
+
+- Continue the MISO pilot described in the handoff. The proposal documents the original SPP design. Use the MISO sign, units, and market rules explicitly.
+- Treat `data/` as read-only. Keep downloaded reports intact in `data_acquired/`, caches and reruns in `work/`, and data, environments, credentials, and large outputs out of Git. Ask before destructive operations, network access, or external uploads.
+- Preserve v0.1 scripts and supplied `results/` as a frozen benchmark. Audit or refactor through separate scripts. Stage the hashed pilot inputs and compare a fresh rerun before attributing changes to a modeling decision.
+- Keep acquisition provenance and SHA-256 in `DATA_MANIFEST.csv`. Document assumptions, changes, commands, results, and unresolved issues in `RESEARCH_LOG.md`. Back reported numbers with saved program output and retain negative findings.
+- Work in fixed EST market hours, retain the original report fields, and distinguish missing values from reported zeros. Keep source, sink, class, auction vintage, and delivery dates in contract keys. Track report and auction availability separately from delivery labels.
+- Use contractual congestion targets and target profit. Cash funding, fees, collateral, positions, and executable performance require different data. Realized DA-price reconstruction and contemporaneous auction-node reconstruction do not establish forecasting or risk pricing.
+- Freeze chronological information cutoffs and final holdouts in configuration. Resolve report coverage, constraint identity/sign conventions, and calendar rules before scaling up or estimating asset-pricing regressions.

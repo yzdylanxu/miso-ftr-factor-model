@@ -1,0 +1,17 @@
+{
+  "days_without_reported_constraint_rows": [],
+  "constraint_ids_with_multiple_metadata_tuples": 506,
+  "constraint_ids_in_sample": 2525,
+  "duplicate_key_groups": 32,
+  "duplicate_key_groups_with_multiple_metadata_tuples": 30,
+  "duplicate_key_groups_with_multiple_reported_price_strings": 26,
+  "negative_shadow_price_rows": 155546,
+  "positive_shadow_price_rows": 15835,
+  "ridge_beats_mean_nodal_slices": 10,
+  "ridge_beats_mean_path_class_slices": 14,
+  "monthly_unseen_constraints_min": 160,
+  "monthly_unseen_constraints_max": 279,
+  "summary_prompt_denominator_extra_rows": 0,
+  "prompt_profit_accounting_max_abs_error_dollars": 0.0,
+  "june_2024_peak_hours": 320
+}
