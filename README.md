@@ -118,3 +118,18 @@ The reference column has a zero target, so positive ridge regularization fixes i
 For each month and class, the dependent variable is the sum of applicable MCC **plus** MISO's published auction nodal shadow price, divided by class hours. Auction clearing price equals source shadow price minus sink shadow price. A sink-minus-source difference of the dependent variable therefore gives path profit up to auction rounding. Each cross-sectional regression includes an intercept to absorb reference shifts. Slopes in [rolling-scores.csv](research/rolling-scores.csv) use all matched nodes. A separate fit with about 20% of nodes withheld provides the reported spatial RMSE. Apply each slope to the corresponding sink-minus-source loading. These slopes use unit-norm nodal patterns and can change scale with node availability.
 
 See [the research log](RESEARCH_LOG.md) for the window, alignment, limitations, and results. The [monthly panel summary](research/prompt-60.csv), [2024 reconciliation](research/prompt-reconciliation.csv), [QP diagnostics](research/rolling-fit.csv), and [pooled results](research/rolling-summary.json) are small tracked files.
+
+## Asset pricing and poster figures
+
+Run after the complete monthly panel and rolling bases. The pricing script uses the original analysis dependencies. The figures require Matplotlib.
+
+```bash
+.venv/bin/python pricing.py
+.venv/bin/python -m pip install -r requirements-figures.txt
+.venv/bin/python pricing_figures.py
+.venv/bin/python -m unittest discover -s tests
+```
+
+[Path pricing errors](research/pricing-alphas.csv) and [year omissions](research/pricing-omit-year.csv) summarize the time-series tests. The full per-path results and intermediate inputs are in `work/pricing/`. [Monthly factor payoffs](research/pricing-factors.csv) feed the [premium diagnostics](research/pricing-premia.csv). [Exposure sorts](research/pricing-sorts.csv) and [spread tests](research/pricing-spreads.csv) assess whether previously observed exposures and payoffs distinguish subsequent average profits. Use [the alpha chart](research/pricing-comparison.svg) and [the spread chart](research/pricing-spread.svg) for the poster. The December 3 research log describes the design and interpretation.
+
+The pricing specification uses three aligned directions and excludes the endpoint groups of each tested path when constructing factor payoffs. The 20-direction full-node reconstruction tables measure a different quantity. To replicate a path regression, use the corresponding month, class, and endpoint group pair in `work/pricing/factors.pkl`. The published monthly averages across exclusion groups are for summary inference.
