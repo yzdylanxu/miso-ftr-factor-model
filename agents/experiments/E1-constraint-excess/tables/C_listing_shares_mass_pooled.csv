@@ -1,0 +1,16 @@
+category,list,mass,mass_listed,pooled_share
+N-dev,history_topN,6.14341e+06,0,0
+N-dev,history_topN_matchedN,6.14341e+06,0,0
+N-dev,placebo,6.14341e+06,359461,0.0585116
+N-dev,random,6.14341e+06,0,0
+N-dev,real,6.14341e+06,718580,0.116968
+N-fam,history_topN,4.00989e+06,2.19629e+06,0.547718
+N-fam,history_topN_matchedN,4.00989e+06,1.68911e+06,0.421237
+N-fam,placebo,4.00989e+06,1.14704e+06,0.286053
+N-fam,random,4.00989e+06,915774,0.228379
+N-fam,real,4.00989e+06,1.60785e+06,0.400971
+seen,history_topN,3.15025e+07,2.73756e+07,0.868999
+seen,history_topN_matchedN,3.15025e+07,2.57981e+07,0.818922
+seen,placebo,3.15025e+07,1.35567e+07,0.430337
+seen,random,3.15025e+07,6.48432e+06,0.205835
+seen,real,3.15025e+07,1.84785e+07,0.586574

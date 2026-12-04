@@ -1,0 +1,49 @@
+spec,class,term,mean_slope,nw_t,months,mean_cs_wR2,pooled_sample_wR2
+full: lamA + lamH + S_lag,Peak,const,-20.4887,-0.259461,48,0.334781,0.238539
+full: lamA + lamH + S_lag,Peak,lam,0.272355,5.18996,48,0.334781,0.238539
+full: lamA + lamH + S_lag,Peak,lamH,0.272863,4.2499,48,0.334781,0.238539
+full: lamA + lamH + S_lag,Peak,S_lag,0.241577,3.05327,48,0.334781,0.238539
+full: lamA + lamH + S_lag,Off-peak,const,17.902,0.190666,48,0.410662,0.238539
+full: lamA + lamH + S_lag,Off-peak,lam,0.286098,4.90639,48,0.410662,0.238539
+full: lamA + lamH + S_lag,Off-peak,lamH,0.285709,2.90447,48,0.410662,0.238539
+full: lamA + lamH + S_lag,Off-peak,S_lag,0.31137,4.65615,48,0.410662,0.238539
+full: lamA + lamH + S_lag,Pooled,const,-1.29334,-0.016162,48,0.372722,0.238539
+full: lamA + lamH + S_lag,Pooled,lam,0.279226,5.68834,48,0.372722,0.238539
+full: lamA + lamH + S_lag,Pooled,lamH,0.279286,3.69882,48,0.372722,0.238539
+full: lamA + lamH + S_lag,Pooled,S_lag,0.276474,4.30059,48,0.372722,0.238539
+lamA only,Peak,const,-71.4292,-0.92316,48,0.222348,0.180991
+lamA only,Peak,lam,0.50191,10.1323,48,0.222348,0.180991
+lamA only,Off-peak,const,-24.0864,-0.187723,48,0.26422,0.180991
+lamA only,Off-peak,lam,0.583587,6.66075,48,0.26422,0.180991
+lamA only,Pooled,const,-47.7578,-0.508022,48,0.243284,0.180991
+lamA only,Pooled,lam,0.542748,8.53152,48,0.243284,0.180991
+lamH only,Peak,const,-332.185,-3.87374,48,0.185485,0.144311
+lamH only,Peak,lamH,0.734321,5.36472,48,0.185485,0.144311
+lamH only,Off-peak,const,-263.753,-2.8204,48,0.256074,0.144311
+lamH only,Off-peak,lamH,0.868321,4.88241,48,0.256074,0.144311
+lamH only,Pooled,const,-297.969,-3.62475,48,0.22078,0.144311
+lamH only,Pooled,lamH,0.801321,5.14381,48,0.22078,0.144311
+S_lag only,Peak,const,-456.784,-5.33511,48,0.204753,0.181182
+S_lag only,Peak,S_lag,0.451501,5.95879,48,0.204753,0.181182
+S_lag only,Off-peak,const,-389.938,-5.10314,48,0.290038,0.181182
+S_lag only,Off-peak,S_lag,0.557043,6.12068,48,0.290038,0.181182
+S_lag only,Pooled,const,-423.361,-6.30193,48,0.247395,0.181182
+S_lag only,Pooled,S_lag,0.504272,6.59339,48,0.247395,0.181182
+lamA + lamH,Peak,const,-11.9752,-0.141501,48,0.278603,0.208315
+lamA + lamH,Peak,lam,0.353885,6.82976,48,0.278603,0.208315
+lamA + lamH,Peak,lamH,0.375789,3.93631,48,0.278603,0.208315
+lamA + lamH,Off-peak,const,40.9382,0.363475,48,0.344803,0.208315
+lamA + lamH,Off-peak,lam,0.415163,4.14506,48,0.344803,0.208315
+lamA + lamH,Off-peak,lamH,0.467647,3.17837,48,0.344803,0.208315
+lamA + lamH,Pooled,const,14.4815,0.161186,48,0.311703,0.208315
+lamA + lamH,Pooled,lam,0.384524,5.63896,48,0.311703,0.208315
+lamA + lamH,Pooled,lamH,0.421718,3.58986,48,0.311703,0.208315
+lamA + S_lag,Peak,const,-56.6754,-0.803065,48,0.294965,0.227713
+lamA + S_lag,Peak,lam,0.355715,6.87218,48,0.294965,0.227713
+lamA + S_lag,Peak,S_lag,0.279985,3.37418,48,0.294965,0.227713
+lamA + S_lag,Off-peak,const,-35.5136,-0.379695,48,0.364318,0.227713
+lamA + S_lag,Off-peak,lam,0.341833,7.24441,48,0.364318,0.227713
+lamA + S_lag,Off-peak,S_lag,0.383259,4.87843,48,0.364318,0.227713
+lamA + S_lag,Pooled,const,-46.0945,-0.618743,48,0.329641,0.227713
+lamA + S_lag,Pooled,lam,0.348774,7.96304,48,0.329641,0.227713
+lamA + S_lag,Pooled,S_lag,0.331622,4.5232,48,0.329641,0.227713
