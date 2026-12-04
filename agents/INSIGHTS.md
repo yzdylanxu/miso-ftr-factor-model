@@ -63,7 +63,7 @@ Across paths, the auction price explains R² ≈ 0.27 of the realized payoff Y, 
 - 62–77% of listed rows were seen in the window.
 - Only 24–31% of nomogram rows bind in the delivery month (`work/agents/round2/skeptic/nomogram_bridge.csv`).
 
-**It updates *which familiar devices* matter.**
+**It updates *which familiar devices* matter.** (Amended after E1: the round-2 top-N history benchmark had a bug. A correct top-N history list covers more realized mass on seen constraints than the auction does, 0.87 vs 0.58. On new IDs on known lines it ties history once list size is matched. The auction still beats the stale m−6 list on every category.)
 - For new IDs on devices seen in the window, the auction lists the device for 38.5% of DA mass. Benchmarks: 28.6% for another month's list (placebo), 23.5% for a top-N history list, 7.7% for a random list. The auction beats the placebo with t = 3.1.
 
 **It barely anticipates *wholly new devices*.**
@@ -94,3 +94,22 @@ Across paths, the auction price explains R² ≈ 0.27 of the realized payoff Y, 
 - Consistent with the MISO IMM: FTR over- and under-funding come from constraint and outage modelling discrepancies between the auction and DA (Potomac SOM 2024; monthly FTR profit $0.20/MWh in 2023 and $0.16/MWh in 2024).
 - Source: `work/agents/round2/designer/proto_x.csv`, `proto_lambda.csv`, `agents/round2/skeptic.md`.
 - **Do not use:** a delivery-month calibration c (look-ahead), or "groups explain 67% of market profit variance" (an identity).
+
+## I14. E1 results, 2021–2024, verified independently (`agents/experiments/E1-constraint-excess/`)
+
+**Profit decomposition.** Kept-path target profit is $199.6M (all awards: $208.9M), split by constraint group:
+
+| Constraint group | Target profit | t | Note |
+|---|---|---|---|
+| Seen in the window but not listed by the auction (λ = 0) | +$213.5M | 5.9 | Positive in 48/48 months. Payoff accounting: these are DA rents on constraints the auction priced at zero. |
+| New contingency on a known line | +$34.1M | 4.3 | |
+| Listed, sporadic | −$56.3M | −3.2 | A stale m−6 list loses as much, so this is a selection pattern, not proof of over-pricing. |
+| Listed, regular | about −$14M | not significant | |
+| Listed, persistent | about −$11M | not significant | |
+| Residual (plug) | +$19.6M | | Grows in 2024. |
+
+**Constraint-level forecasting.** Realized S regressed on the auction price, the history price and last month together gives slopes of 0.28 each, all significant. The auction adds information beyond history on the constraints it prices, but it is not dominant.
+
+**Path alphas.** Adding the group factors raises mean |α| by 43%, so the alpha test fails. The factors are contemporaneous and noisy, so this is not pricing evidence either way.
+
+**Open, potentially breakthrough question.** History (the window) already flags many of the unlisted-seen constraints. Is a path's ex-ante exposure to "historically binding but not in the latest published auction list" constraints a predictor of its profit? That would be tradable information and a real constraint-level mispricing. It is not tested yet. It must use the m−1 auction list, which is published before the auction for m, to stay ex ante.

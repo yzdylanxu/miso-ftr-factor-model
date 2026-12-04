@@ -26,3 +26,8 @@
 - Workflow `ftr-round2-auction-constraints`: 4 explorers + 3 of 4 discussion responses (inverter's response failed its schema) + Haiku checker (11/14 numbers verified; flagged delivery-month calibration c and oracle B as look-ahead, and several identity-like claims).
 - New insights I9–I13 recorded (ID bridge λ^A = −MC; network fit 0.97/0.87; auction updates familiar devices but not new ones; over-dispersion = shrinkage + selection; market profit ≈ income from congestion the auction does not price). I7 citation corrected.
 - Decision: E1 frozen spec `agents/experiments/E1-constraint-excess/spec.md`. Observed λ^A (Tier-1 −MC) only; inversion used only as a network-fit diagnostic; no delivery-month calibration; placebo listing past-only (m−6); binding-frequency-matched comparison against a history price to separate mispricing from selection; group factors are exact market profit accounting; alpha test secondary.
+
+## 2026-12-04 — E1 verified (Gate 2 pending)
+- Workflow `ftr-E1-build-verify`: Sonnet implementer → Sonnet independent verifier (accept; all headline numbers reproduced with own code) + Haiku auditor (fix_needed: point-in-time names, calendar hours, wording/tautology labels, --final config freeze) → Sonnet fixer (all fixed; numbers barely moved). Commit 7312f61.
+- Recorded I14; amended I11 (round-2 history benchmark bug; history list covers seen mass better than the auction).
+- Holdout `--final` run blocked by the permission classifier (unlocking FINAL_HOLDOUT). Escalated to user at Gate 2 together with the E2 (ex-ante unlisted-constraint exposure) proposal.
