@@ -12,3 +12,7 @@
 - Workflow `ftr-ideation` (3 Sonnet proposers + 1 Haiku critic, ~199k subagent tokens, ~5 min). Proposals P1 engineer (owner-area split), P2 quant (persistence buckets), P3 desk (attribution + rare-costly bucket).
 - Key probe facts: network fair value ≡ trailing path average (corr ≈ 0.9995); (fair value − price) does not predict profit (corr −0.006); price over-dispersed (slope of Y/H on P/H ≈ 0.78); window-B reconstruction of monthly path payoff R² ≈ 0.50; ~25% of monthly |μ| mass on constraint IDs unseen in the window.
 - User asked the PI to push back before deciding. PI review: `agents/reviews/PI-review-1.md`. Points: network must beat a same-information trailing benchmark; control for auction price; one frozen primary hypothesis; accessibility. Reassignments: P1 → monitored-branch families for unseen constraints; P2 → primary price-controlled pricing test; P3 → network risk/attribution model (Part 1).
+
+## 2026-12-04 — Revision round 1
+- Workflow `ftr-revision-1` (3 Sonnet revisers, 3 Haiku checkers). Haiku checkers found substantive errors: P1 coverage pass claimed but rule fails (77% < 90% of months); P2 gate loosened after seeing power (−2.5 → −2.0) and placebo lines quoted uncentred; P3 waterfall dropped minus signs and Y-on-P slope unreconciled.
+- PI decisions in `agents/reviews/PI-review-2.md`. Core model = P3 network factor model (attribution/risk); P1 → physics validation + robustness; P2 → optional pricing test with Rev-0 gate restored. Awaiting user Gate 1.
