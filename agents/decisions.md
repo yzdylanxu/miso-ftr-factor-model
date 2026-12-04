@@ -16,3 +16,8 @@
 ## 2026-12-04 — Revision round 1
 - Workflow `ftr-revision-1` (3 Sonnet revisers, 3 Haiku checkers). Haiku checkers found substantive errors: P1 coverage pass claimed but rule fails (77% < 90% of months); P2 gate loosened after seeing power (−2.5 → −2.0) and placebo lines quoted uncentred; P3 waterfall dropped minus signs and Y-on-P slope unreconciled.
 - PI decisions in `agents/reviews/PI-review-2.md`. Core model = P3 network factor model (attribution/risk); P1 → physics validation + robustness; P2 → optional pricing test with Rev-0 gate restored. Awaiting user Gate 1.
+
+## 2026-12-04 — User feedback after Gate 1; round 2 launched
+- User: reconstruction with realized μ is the DC-OPF identity, so it only checks PTDF accuracy (INSIGHTS I2). Pointed to traded constraint returns S_k − λ^A_k and alpha tests. Asked for a more ambitious design, agent discussion, and an insights file.
+- PI: created `agents/INSIGHTS.md` (I1–I8); charter "Current direction" = constraint excess-return factor model; added holdout-locked `load_auction(m)` (prompt product nodal φ and BindingConstraint rows).
+- Workflow `ftr-round2-auction-constraints`: 4 Sonnet explorers (inverter: λ^A via nodal regression; matcher: auction BindingConstraint ↔ DA device matching; designer: traded factors, alpha tests, X_k decomposition; skeptic: literature), a discussion round, and a Haiku checker.

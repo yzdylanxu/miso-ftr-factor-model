@@ -16,7 +16,7 @@ class HoldoutLock(unittest.TestCase):
             os.environ[da.CONFIG['holdout_flag']] = self.saved
 
     def test_holdout_month_refused(self):
-        for loader in (da.load_month, da.load_awards, da.load_nodal, da.window_exposures, da.window):
+        for loader in (da.load_month, da.load_awards, da.load_nodal, da.window_exposures, da.window, da.load_auction):
             with self.assertRaises(da.HoldoutLocked):
                 loader('2025-03')
 

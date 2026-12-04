@@ -12,6 +12,22 @@ We want a factor model that explains why some MISO FTR paths earn more than thei
 4. **Holdout.** 2025 delivery months are locked. Use `agents/data_access.py` for every input. Never set `FINAL_HOLDOUT`. Do not read 2025 rows from `research/` CSVs (use `data_access.research_table`).
 5. **Repo rules** (CLAUDE.md): never modify `data/`, `data_acquired/`, the frozen v0.1 scripts, `results/`, or the existing `*.py` pipeline. Write new code only in your experiment folder.
 
+## Current direction (2026-12-04, after Gate 1 discussion with the user)
+Read `agents/INSIGHTS.md` first. The user wants a real step forward, not the simplest possible test. Methods may be richer, but each result must still be *explainable* to practitioners in plain words.
+
+The model under construction is a **constraint excess-return factor model**:
+- FTR profit ≈ Σ_k e_ik (S_k − λ^A_k), where e_ik are the path's DA shift factors from the window B.
+- S_k is the realized DA constraint payment.
+- λ^A_k is the auction's price for constraint k.
+
+The questions are:
+1. Which constraints, or kinds of constraint, does the auction under- or over-price?
+2. Do traded constraint-group factors explain path alphas beyond the MW-weighted market factor? (Reuse `pricing.py` machinery.)
+3. How does total FTR profit split into constraint premia, auction-vs-DA network mismatch, and unseen constraints?
+4. Does the auction anticipate constraints that DA history never saw (I4, I5)?
+
+`data_access.load_auction(m)` gives the prompt auction's nodal prices φ and its published binding constraints with marginal costs.
+
 ## Definitions and conventions
 - Path i = (Class ∈ {Peak, Off-peak}, Source s, Sink d), one-month prompt products bought in the monthly auction.
 - Target payoff Y_i = Σ_h (MCC_d,h − MCC_s,h) in $/MW over the class's hours H. Auction price P_i in $/MW for the whole month.

@@ -165,3 +165,45 @@ def research_table(name):
     if 'month' in table.columns and not unlocked():
         table = table[pd.PeriodIndex(table['month'].astype(str), freq='M') < HOLDOUT[0]]
     return table
+
+
+def _archive_files(archive, out):
+    import io
+    from zipfile import ZipFile
+    for name in archive.namelist():
+        if name.endswith('.zip'):
+            with ZipFile(io.BytesIO(archive.read(name))) as inner:
+                _archive_files(inner, out)
+        elif name.endswith('.csv'):
+            out[Path(name).name] = archive.read(name)
+    return out
+
+
+@lru_cache(maxsize=8)
+def load_auction(month):
+    """Prompt-month product of the monthly auction for delivery month m (holdout-locked).
+
+    Returns dict(product, nodal, constraints):
+      nodal: Series of auction nodal shadow prices phi indexed by (SourceSink, Class), $/MW for
+             the whole month; path price P = phi_source - phi_sink (verified in build_panel).
+      constraints: auction BindingConstraint rows (DeviceName, DeviceType, ControlArea, Direction,
+             Limit, Flow, Contingency, Class, MarginalCost, ...) as published, unmodified.
+    """
+    import io
+    from zipfile import ZipFile
+    month = check(month)
+    with ZipFile(report(f'ftr-{month}')) as archive:
+        files = _archive_files(archive, {})
+    for name, raw in files.items():
+        if not name.startswith('MarketResults_'):
+            continue
+        awards = pd.read_csv(io.BytesIO(raw), usecols=['StartDate', 'EndDate'])
+        starts = pd.to_datetime(awards.StartDate, format='%m/%d/%Y')
+        ends = pd.to_datetime(awards.EndDate, format='%m/%d/%Y')
+        if (starts.eq(month.start_time) & ends.eq(month.end_time.normalize())).any():
+            product = name.removeprefix('MarketResults_')
+            nodal = pd.read_csv(io.BytesIO(files['SourceSinkShadowPrices_' + product])) \
+                .set_index(['SourceSink', 'Class']).ShadowPrice
+            constraints = pd.read_csv(io.BytesIO(files['BindingConstraint_' + product]))
+            return dict(product=product, nodal=nodal, constraints=constraints)
+    raise ValueError(f'No prompt product for {month}')
