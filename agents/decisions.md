@@ -7,3 +7,8 @@
 - Pilot v0.1 rerun matches `results/` on all 11 tables (differences ≤ 1e-11). Five-year panel rebuilt: `prompt-60.csv`, `prompt-reconciliation.csv`, `constraint-years.csv` unchanged.
 - Model tiers: parent Opus; proposers, implementers and verifiers Sonnet; critic, reader and numbers checks Haiku.
 - Five-year rolling + pricing rerun (`rolling_factors.py`, `summarize_rolling.py`, `pricing.py`) reproduces committed `research/` outputs: max relative difference ≤ 1e-10 in every reported number; only the QP diagnostic `kkt_residual` moves (≈1e-7 absolute, solver tolerance). Committed files kept unchanged.
+
+## 2026-12-04 — Ideation round 1 (M1)
+- Workflow `ftr-ideation` (3 Sonnet proposers + 1 Haiku critic, ~199k subagent tokens, ~5 min). Proposals P1 engineer (owner-area split), P2 quant (persistence buckets), P3 desk (attribution + rare-costly bucket).
+- Key probe facts: network fair value ≡ trailing path average (corr ≈ 0.9995); (fair value − price) does not predict profit (corr −0.006); price over-dispersed (slope of Y/H on P/H ≈ 0.78); window-B reconstruction of monthly path payoff R² ≈ 0.50; ~25% of monthly |μ| mass on constraint IDs unseen in the window.
+- User asked the PI to push back before deciding. PI review: `agents/reviews/PI-review-1.md`. Points: network must beat a same-information trailing benchmark; control for auction price; one frozen primary hypothesis; accessibility. Reassignments: P1 → monitored-branch families for unseen constraints; P2 → primary price-controlled pricing test; P3 → network risk/attribution model (Part 1).
