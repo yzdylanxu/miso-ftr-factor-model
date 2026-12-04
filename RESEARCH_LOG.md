@@ -103,3 +103,31 @@ The bounded QP model reduces mean absolute path alpha by 10.2% relative to the e
 Adding physical factors to the market raises mean absolute alpha to $0.328 while lowering the nominal rejection share to 16.5%. Adding physical factors to market plus statistical factors increases mean adjusted R² from 9.07% to 10.31% and mean absolute alpha from $0.327 to $0.330. The grid variables capture common variation. Evidence for distinctive compensation for physical risk remains weak.
 
 High minus low physical score portfolios earn $0.341/MWh (HAC t = 1.59, p = 0.121). The statistical spread is $0.343. Their paired difference is −$0.0019 (p = 0.944). Peak-only physical exposure gives $0.497 (p = 0.096), an exploratory subgroup finding. With only 36 months of sorts and closely related factors, uncertainty remains large. Results and commands are in the README's asset pricing section.
+
+## 2026-12-04 · Does SVD discard economically relevant grid information?
+
+Branch `research/physical-risk-and-rank`. Run the physical-risk sequence in README after the existing pricing study. The new routines keep their own intermediates under `work/grid/`. The unchanged benchmark uses matched gross prompt buy target profit in dollars per applicable MW-hour.
+
+### Three distinct comparisons
+
+1. Project conditional hourly physical predictions onto the training SVD basis. The full model has $10.3464/MWh RMSE, versus $12.2937 at rank 3 and $11.5795 at rank 10. Compression loses hourly detail. The entire uncompressed RMSE series reproduces the previous bounded QP to floating-point precision.
+2. Construct equal-weight top-minus-bottom fifth portfolio payoffs from historical fitted mean, volatility and downside. Compare the same sorts with and without projecting the training fit to three dimensions. Cross-fitted three-portfolio mean absolute alpha moves from $0.30094 with full exposures to $0.30157 with compressed exposures on 2,943 paths. In 2024–2025 the corresponding estimates are $0.39916 and $0.38520. The monthly unadjusted downside spread difference is $0.00896 (paired HAC p = 0.880 pooled). There is little consistent benefit from dispensing with SVD in these sorts.
+3. The SVD score model fits contemporaneous cross-sectional slopes on nodes outside both test endpoint groups. The direct risk models build cross-fitted path portfolios. Comparing these two approaches changes factor construction as well as compression. Rank-k SVD now uses the leading k vectors before alignment, which differs from retaining k coordinates after a 20-dimensional rotation. Consequently the three-factor estimates differ from December 3.
+
+### Pricing results and sensitivity
+
+The pooled MW market has mean absolute alpha of $0.30591, compared with $0.26810 for one physical SVD factor, $0.25897 for three, and $0.25816 for three statistical factors. Shares of nominally significant alphas at 10% are 20.76%, 16.00%, 17.30%, and 17.94% respectively. Five physical directions give the smallest pooled mean absolute alpha among the tested physical SVD ranks ($0.25607). Retain rank 3 under the chronological selection rule. Each SVD family selected three factors on the 2,044 validation paths.
+
+The 2024–2025 evaluation uses 3,986 paths with at least 16 observations, fitting path coefficients on those observations. Physical rank 3 produces $0.34980 versus market $0.35155 and statistical $0.36035, with 23.98% significant alphas for physical versus 22.50% for market. The pooled advantage is substantially weaker in these later years. Samples differ across time periods, and all years were explored previously. High-rank evaluation regressions have few residual degrees of freedom. Path-specific p-values use three-lag calendar HAC with Student t reference. The fraction rejected is descriptive.
+
+The five direct characteristics together give $0.30027 pooled mean absolute alpha. Among the individual characteristics, concentration gives $0.25654 pooled. Its matched high-minus-low spread is −$0.12718 pooled and −$0.00612 in 2024–2025 (p = 0.918 in the latter period). Selection among many single-characteristic variants is exploratory.
+
+### Downside risk and controls
+
+Define downside as the negative mean of the worst 5% of fitted historical hourly path congestion in the applicable class. High-minus-low target profits are $0.50922 (HAC t = 3.41, p = 0.00117, BH q = 0.00352 across 24 original sort tests). The comparable rank-3 compressed spread is $0.50026. Full-portfolio sorts use all available awarded paths with loadings in each month and weight peak and off-peak equally. They differ from the recurring-path alpha tests and the prior factor-premium forecast sorts.
+
+As a follow-up, form ten historical mean bins within each month and class and five volatility bins within each mean bin. Compare equal counts from the highest and lowest fifths of downside inside each cell. The spread is $0.20096 over 60 months (HAC t = 3.55) and $0.17121 over the last 24 (t = 4.97). These post hoc controls reduce confounding from general volatility and direction. Residual price, location, selection and skewness effects remain possible. The result is an association with target profit and requires further evidence to attribute it specifically to compensation for risk. [Paired and matched checks](research/grid-sensitivity.csv)
+
+### Temporal stability
+
+A fixed stability penalty with γ = λ reduces the root aggregate squared change on comparable coefficients by 23.4%. Pooled conditional RMSE moves from $10.3464 to $10.3484 and three-factor mean absolute alpha moves from $0.25897 to $0.25897 at displayed precision. Keep the simpler QP for the main presentation. The penalty uses only matching node and unique ID/metadata histories. The maximum projected gradient residual was below 3e-7. Tests compare the penalty with independent bounded least squares and the batched regressions with the previous HAC implementation.
