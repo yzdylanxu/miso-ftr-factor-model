@@ -31,3 +31,7 @@
 - Workflow `ftr-E1-build-verify`: Sonnet implementer → Sonnet independent verifier (accept; all headline numbers reproduced with own code) + Haiku auditor (fix_needed: point-in-time names, calendar hours, wording/tautology labels, --final config freeze) → Sonnet fixer (all fixed; numbers barely moved). Commit 7312f61.
 - Recorded I14; amended I11 (round-2 history benchmark bug; history list covers seen mass better than the auction).
 - Holdout `--final` run blocked by the permission classifier (unlocking FINAL_HOLDOUT). Escalated to user at Gate 2 together with the E2 (ex-ante unlisted-constraint exposure) proposal.
+
+## 2026-12-04 — Gate 2: user chose E2
+- User asked whether E1 is still a factor model. PI answer: E1 is a fundamental-model accounting decomposition (known loadings × realized constraint excess returns); a factor model needs ex-ante loadings, estimated factor returns, premia and a pricing restriction. User: "move to E2 to make it more like a factor model."
+- E2 frozen spec `agents/experiments/E2-network-factor-model/spec.md`: BARRA-style monthly cross-sections of path profit on ex-ante loadings x_ig = Σ_{k∈g} e_ik λ^H_k / H for groups LISTED / OMIT-RECENT / OMIT-OLD, defined by the previous month's published auction list; price control; time-split (no-network) benchmark and joint model; primary d = f_R − f_L; cross-fitted alphas; out-of-sample expected-profit test and network-sorted quintile portfolio. Holdout still pending user permission.
