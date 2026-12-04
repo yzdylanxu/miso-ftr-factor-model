@@ -39,3 +39,23 @@
 ## 2026-12-04 — E2 verified: primary test fails
 - Workflow `ftr-E2-build-verify`: verifier accept (13/13 reproduced, 1,728 slopes to 3e-5); auditor fix_needed (OOS R² benchmark used pooled future mean; alpha sample selected on future presence; family-level listing breadth) → fixer changed only the R² benchmark to an expanding t−2 mean and added labelled diagnostics; primary unchanged (d 0.0955, t 1.09, FAIL).
 - Recorded I15. Next: user decision on the 2025 holdout (E1 + E2, once) and the report.
+
+## 2026-12-04 — Report (Gate 3)
+- **Holdout:** the user chose to go straight to the report. The 2025 holdout was **not run** and stays locked.
+- **Workflow `ftr-report`:** a Sonnet writer, then three reviewers (Haiku industry reader; Sonnet numbers checker, which verified about 157 of 165 numbers and flagged 8 issues, none affecting a headline; Haiku skeptic, which flagged overclaiming), then a Sonnet reviser.
+- **PI edits:** added a bottom-line box; moved token sourcing to this file.
+- **Output:** `report/ftr_factor_model_agents.md`, with figures in `report/figures/`. There is no PDF because no TeX or pandoc is installed.
+
+### Token use table
+Subagent tokens per workflow, as reported by the workflow harness:
+
+| Workflow | Tokens |
+|---|---|
+| Ideation | ~199k |
+| Revision 1 | ~600k |
+| Round 2 | ~779k |
+| E1 | ~611k |
+| E2 | ~509k |
+| Report | ~515k |
+
+The parent (Opus) session is not included.

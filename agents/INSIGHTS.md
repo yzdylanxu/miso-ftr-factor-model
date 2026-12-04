@@ -139,3 +139,16 @@ This is a BARRA-style monthly cross-section of path profit on ex-ante loadings x
 - an errors-in-variables treatment;
 - explicit portfolio weights and capacity;
 - the 2025 holdout.
+
+## Amendments from the final E1 tables (report stage, 2026-12-04)
+
+**I12, binding-frequency part.**
+- E1 `B_quintiles.csv` confirms that the auction-price ratio rises with binding frequency: pooled 0.04 → 0.17 → 0.24 → 0.43 → 0.64.
+- The *history*-price ratio does **not** rise the same way: 59.5 → 3.4 → 1.6 → 1.2 → 0.87, on rows with a nonzero history price. For rarely binding constraints the history price is tiny, so a single payment dominates the ratio.
+- So "both prices shrink alike" holds only for the regression slopes, and only roughly: E1 D gives auction 0.54 and history 0.80 alone, and about 0.28 each when entered jointly.
+- The quintile check does not by itself separate auction over-pricing from regression to the mean. The selection argument rests on the m−6 placebo.
+
+**I11, new devices.**
+- The final E1 run gives N-dev listed share 0.12 (real) vs 0.05 (m−6 placebo), t 3.1. Round 2 gave 10.3% vs 7.8%, t 1.3.
+- Absolute coverage is still small.
+- The window ends at m−2, so this may be recency (a device that bound in m−1) rather than foresight. It is untested.
