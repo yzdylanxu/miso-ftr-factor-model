@@ -103,3 +103,8 @@ The bounded QP model reduces mean absolute path alpha by 10.2% relative to the e
 Adding physical factors to the market raises mean absolute alpha to $0.328 while lowering the nominal rejection share to 16.5%. Adding physical factors to market plus statistical factors increases mean adjusted R² from 9.07% to 10.31% and mean absolute alpha from $0.327 to $0.330. The grid variables capture common variation. Evidence for distinctive compensation for physical risk remains weak.
 
 High minus low physical score portfolios earn $0.341/MWh (HAC t = 1.59, p = 0.121). The statistical spread is $0.343. Their paired difference is −$0.0019 (p = 0.944). Peak-only physical exposure gives $0.497 (p = 0.096), an exploratory subgroup finding. With only 36 months of sorts and closely related factors, uncertainty remains large. Results and commands are in the README's asset pricing section.
+
+## 2026-12-04 — Agent-driven factor model, M0 setup (branch `agent-factor-model`)
+- Fetched `lmp-2020`, `bc-2020`, `ftr-2020-12` and the two April 2023 daily reports into `data_acquired/` (SHA-256 match). Created `.venv` (Python 3.13, pinned requirements).
+- Commands: `scripts/check_baseline.py stage`, `run_analysis.py --data work/v0.1-inputs --out work/v0.1-reproduction`, `summarize.py`, `scripts/check_baseline.py compare` (11/11 pass); `build_panel.py` (70 s); `rolling_factors.py`; `summarize_rolling.py`; `pricing.py`. All committed research tables reproduced to ≤1e-10 relative (QP `kkt_residual` diagnostic ≈1e-7).
+- Added agent board `agents/` (charter, config, holdout-locked `data_access.py`, decision log) and `tests/test_holdout_lock.py`. AGENTS.md renamed to CLAUDE.md with standing rules for accessibility, network content, honesty and the 2025 holdout.
