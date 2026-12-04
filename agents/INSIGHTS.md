@@ -40,9 +40,57 @@ Across paths, the auction price explains R² ≈ 0.27 of the realized payoff Y, 
 ## I7. Auction prices are over-dispersed relative to payoffs
 - The slope of Y on P is below 1, so expensive paths lose and cheap paths win.
 - Estimates disagree by definition: 0.78 (P2 probe), 0.88 (pooled), 0.97 (mean of monthly slopes). Reconcile before reporting.
-- This is a known pattern in the FTR literature (Opgrand et al. 2022; Birge, Hortaçsu, Mercadal & Pavlin 2018). It is not our contribution.
+- **Correction (round 2 skeptic):** Birge et al. (2018) is about virtual trading (DA vs RT), and Opgrand et al. (2022) is about PJM ARR supply and price levels. Neither reports a slope below 1. Treat the slope as our own estimate, not a literature result.
 
 ## I8. Earlier repo result to build on
 - Fama–MacBeth premia on 3 SVD modes: none significant.
 - MW-weighted market factor: mean ≈ $0.08/MWh, t ≈ 4–5 (`research/pricing-premia.csv`).
 - Endpoint-excluded cross-fitting, Newey–West, and BH machinery already exist in `pricing.py`. Reuse them.
+
+## I9. The auction's binding constraints bridge exactly to DA constraint IDs (round 2)
+- MISO's auction `BindingConstraint` rows of type Nomogram have `DeviceName = '<DA Constraint_ID>:<name>'`. They carry 63–86% of auction marginal cost. Adding device-key matches for lines and transformers brings matched coverage to about 79% of auction MC mass (49% of rows). Flowgates do not match.
+- Units and sign: `MarginalCost` is $/MW for the whole month and class product, always ≥ 0. DA μ is negative when a constraint binds (96.5% of |μ| mass), so the auction price in DA convention is **λ^A_k = −MC_k**.
+- Sources: `work/agents/round2/skeptic/nomogram_bridge.csv`, `work/agents/round2/matcher/{coverage,units_sign_evidence}.json`.
+- Consequence: λ^A can be **observed** rather than inferred. Inverting the auction nodal prices through ridge B attenuates λ to about 0.46–0.57 of the published MC, and premium signs flip with K and with the scale. Use the inversion only as a network-fit diagnostic.
+
+## I10. The DA network describes the auction's prices, with a measurable mismatch (round 2 inverter)
+- Regressing auction nodal prices on window DA exposures (top 200 constraints) fits held-out nodes with R² 0.97. The harder utility-block holdout gives 0.87.
+- Path prices: e·λ̂ explains P with R² 0.70 cross-fitted. The rest is auction-vs-DA network-model mismatch.
+- Source: `work/agents/round2/inverter/summ_select.log`, `select_k_block.log`, `analyze_K200.log`.
+
+## I11. Where the auction's information beyond history comes from (answers I4)
+**The auction's constraint list is mostly selected from DA history.**
+- 62–77% of listed rows were seen in the window.
+- Only 24–31% of nomogram rows bind in the delivery month (`work/agents/round2/skeptic/nomogram_bridge.csv`).
+
+**It updates *which familiar devices* matter.**
+- For new IDs on devices seen in the window, the auction lists the device for 38.5% of DA mass. Benchmarks: 28.6% for another month's list (placebo), 23.5% for a top-N history list, 7.7% for a random list. The auction beats the placebo with t = 3.1.
+
+**It barely anticipates *wholly new devices*.**
+- New devices carry 15% of DA mass. The auction lists 10.3% of it, against 7.8% for the placebo (t = 1.3).
+- Source: `work/agents/round2/matcher/unseen_paired.csv`.
+- Caveat: the placebo uses m+6 for early months, so it should be rerun past-only.
+
+**At the constraint level, the auction adds a little beyond history.**
+- In the encompassing regression, λ^A keeps a slope of 0.10–0.17 (t 2.4–3.7) beyond the window mean and last month (`work/agents/round2/designer/proto_fm_slopes.csv`).
+- The auction under-weights last month: its loading on S_lag1 is 0.26, while realized S loads 0.45–0.50 on S_lag1.
+
+## I12. Over-dispersion is constraint-level shrinkage plus selection (round 2)
+**The price-to-payoff slope is the same for the auction and for history.**
+- Realized S on λ^A has slope 0.54 (t 8). The history price has 0.48–0.52.
+
+**On listed constraints, the realized share of price rises with how often the constraint bound in the window.**
+- S/(−MC) goes 0.34 → 0.47 → 0.67.
+- The share of rows with S = 0 falls 80% → 62% → 34%.
+- Source: `work/agents/round2/skeptic/disc_sign.log`.
+
+**So a negative "listed excess return" is largely selection.** The auction lists constraints because they bound recently, and many then don't bind. Any premium claim needs a placebo-listing control and conditioning on window binding frequency.
+
+## I13. Market accounting: FTR profit comes from congestion the auction does not price (round 2, provisional)
+- Totals over 2021–2024, 96 class-months: payoff Y = $736.0M, auction price P = $536.4M, target profit = $199.6M.
+- Window-B payoff on window-seen constraints Σ X·S = $535.1M, about equal to P. This is a pooled coincidence, not an identity.
+- So the market's profit roughly equals income from constraints outside the window/listed set, plus B drift.
+- The point split ($181.8M "unseen", $18.3M drift) uses a delivery-month oracle B and is scale-dependent (c = 1 vs 1.27). Quote it only as a band.
+- Consistent with the MISO IMM: FTR over- and under-funding come from constraint and outage modelling discrepancies between the auction and DA (Potomac SOM 2024; monthly FTR profit $0.20/MWh in 2023 and $0.16/MWh in 2024).
+- Source: `work/agents/round2/designer/proto_x.csv`, `proto_lambda.csv`, `agents/round2/skeptic.md`.
+- **Do not use:** a delivery-month calibration c (look-ahead), or "groups explain 67% of market profit variance" (an identity).

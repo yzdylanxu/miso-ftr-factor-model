@@ -21,3 +21,8 @@
 - User: reconstruction with realized μ is the DC-OPF identity, so it only checks PTDF accuracy (INSIGHTS I2). Pointed to traded constraint returns S_k − λ^A_k and alpha tests. Asked for a more ambitious design, agent discussion, and an insights file.
 - PI: created `agents/INSIGHTS.md` (I1–I8); charter "Current direction" = constraint excess-return factor model; added holdout-locked `load_auction(m)` (prompt product nodal φ and BindingConstraint rows).
 - Workflow `ftr-round2-auction-constraints`: 4 Sonnet explorers (inverter: λ^A via nodal regression; matcher: auction BindingConstraint ↔ DA device matching; designer: traded factors, alpha tests, X_k decomposition; skeptic: literature), a discussion round, and a Haiku checker.
+
+## 2026-12-04 — Round 2 outcome and E1 decision
+- Workflow `ftr-round2-auction-constraints`: 4 explorers + 3 of 4 discussion responses (inverter's response failed its schema) + Haiku checker (11/14 numbers verified; flagged delivery-month calibration c and oracle B as look-ahead, and several identity-like claims).
+- New insights I9–I13 recorded (ID bridge λ^A = −MC; network fit 0.97/0.87; auction updates familiar devices but not new ones; over-dispersion = shrinkage + selection; market profit ≈ income from congestion the auction does not price). I7 citation corrected.
+- Decision: E1 frozen spec `agents/experiments/E1-constraint-excess/spec.md`. Observed λ^A (Tier-1 −MC) only; inversion used only as a network-fit diagnostic; no delivery-month calibration; placebo listing past-only (m−6); binding-frequency-matched comparison against a history price to separate mispricing from selection; group factors are exact market profit accounting; alpha test secondary.
