@@ -1,0 +1,4 @@
+group,paths,mean_abs_alpha_M0,share_abs_t_gt2_M0,share_BH10_M0,n_t_undefined_M0,mean_abs_alpha_M1,share_abs_t_gt2_M1,share_BH10_M1,n_t_undefined_M1,mean_abs_alpha_T,share_abs_t_gt2_T,share_BH10_T,n_t_undefined_T,change_M1_vs_M0,change_T_vs_M0,pass_M1_falls_10pct
+Both,5499,0.278716,0.19749,0.112384,0,0.293136,0.206401,0.12766,0,0.295464,0.206401,0.128751,0,0.0517388,0.0600895,False
+Peak,2843,0.278961,0.168132,0.0893422,0,0.29808,0.184312,0.106578,0,0.302378,0.185719,0.104819,0,0.068535,0.0839431,False
+Off-peak,2656,0.278454,0.228916,0.140813,0,0.287845,0.230045,0.153238,0,0.288063,0.228539,0.152485,0,0.0337272,0.0345099,False

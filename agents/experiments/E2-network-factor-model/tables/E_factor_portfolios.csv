@@ -1,0 +1,4 @@
+factor,mean_slope_both,mean_gross_weight,median_gross_weight,mean_long_share_of_gross,mean_top1pct_paths_share_of_gross,mean_return_per_unit_gross,hac_t_per_unit_gross,share_pos
+f_L,-0.100921,0.684791,0.650704,0.5,0.262095,-0.157073,-2.87625,0.333333
+f_R,-0.00546004,1.17072,1.12011,0.5,0.261285,0.0332619,0.549295,0.458333
+f_O,-0.129959,1.37118,1.21478,0.5,0.257012,-0.104634,-1.78426,0.3125

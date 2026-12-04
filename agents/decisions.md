@@ -35,3 +35,7 @@
 ## 2026-12-04 — Gate 2: user chose E2
 - User asked whether E1 is still a factor model. PI answer: E1 is a fundamental-model accounting decomposition (known loadings × realized constraint excess returns); a factor model needs ex-ante loadings, estimated factor returns, premia and a pricing restriction. User: "move to E2 to make it more like a factor model."
 - E2 frozen spec `agents/experiments/E2-network-factor-model/spec.md`: BARRA-style monthly cross-sections of path profit on ex-ante loadings x_ig = Σ_{k∈g} e_ik λ^H_k / H for groups LISTED / OMIT-RECENT / OMIT-OLD, defined by the previous month's published auction list; price control; time-split (no-network) benchmark and joint model; primary d = f_R − f_L; cross-fitted alphas; out-of-sample expected-profit test and network-sorted quintile portfolio. Holdout still pending user permission.
+
+## 2026-12-04 — E2 verified: primary test fails
+- Workflow `ftr-E2-build-verify`: verifier accept (13/13 reproduced, 1,728 slopes to 3e-5); auditor fix_needed (OOS R² benchmark used pooled future mean; alpha sample selected on future presence; family-level listing breadth) → fixer changed only the R² benchmark to an expanding t−2 mean and added labelled diagnostics; primary unchanged (d 0.0955, t 1.09, FAIL).
+- Recorded I15. Next: user decision on the 2025 holdout (E1 + E2, once) and the report.

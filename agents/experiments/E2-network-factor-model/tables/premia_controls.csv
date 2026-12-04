@@ -1,0 +1,7 @@
+spec,model,term,factor,cls,mean,hac_t,p,months,share_pos,bh_q_family,bh_q_both_extra,sd_monthly,sharpe_annualized,se,ci95_lo,ci95_hi
+primary,M1,const,a (intercept = market level),Peak,0.116727,7.34555,2.45073e-09,48,0.958333,4.90146e-09,,0.080292,5.03606,0.0158909,0.0855812,0.147873
+primary,M1,const,a (intercept = market level),Off-peak,0.109616,8.05232,2.12826e-10,48,0.958333,8.51303e-10,,0.0681639,5.57069,0.0136129,0.0829344,0.136297
+primary,M1,const,a (intercept = market level),Both (mean of classes),0.113172,8.03108,2.28925e-10,48,0.979167,,4.5785e-10,0.0674679,5.81073,0.0140917,0.0855518,0.140791
+primary,M1,p,c (price slope),Peak,-0.0136059,-0.198315,0.843654,48,0.416667,0.843654,,0.412363,-0.114298,0.0686073,-0.148076,0.120864
+primary,M1,p,c (price slope),Off-peak,-0.030478,-0.456368,0.650227,48,0.375,0.843654,,0.425431,-0.248169,0.0667837,-0.161374,0.100418
+primary,M1,p,c (price slope),Both (mean of classes),-0.0220419,-0.334136,0.739763,48,0.458333,,0.739763,0.397851,-0.19192,0.0659669,-0.151337,0.107253

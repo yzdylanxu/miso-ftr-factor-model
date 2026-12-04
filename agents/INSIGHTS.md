@@ -113,3 +113,29 @@ Across paths, the auction price explains R² ≈ 0.27 of the realized payoff Y, 
 **Path alphas.** Adding the group factors raises mean |α| by 43%, so the alpha test fails. The factors are contemporaneous and noisy, so this is not pricing evidence either way.
 
 **Open, potentially breakthrough question.** History (the window) already flags many of the unlisted-seen constraints. Is a path's ex-ante exposure to "historically binding but not in the latest published auction list" constraints a predictor of its profit? That would be tradable information and a real constraint-level mispricing. It is not tested yet. It must use the m−1 auction list, which is published before the auction for m, to stay ex ante.
+
+## I15. E2: the ex-ante network factor model does not price FTR profits beyond price and history (verified; primary test FAILS)
+This is a BARRA-style monthly cross-section of path profit on ex-ante loadings x_ig = Σ_{k∈g} e_ik λ^H_k / H. The groups come from the previous month's published auction list: LISTED, OMIT-RECENT, OMIT-OLD. The auction price is controlled. Source: `agents/experiments/E2-network-factor-model/tables/`.
+
+**Primary test.** d = f_R − f_L = 0.096, t = 1.09 (needed 2.5).
+- By half: 2021–22 t = 1.66; 2023–24 t = 0.01.
+- In the joint model with a no-network time split: t = 0.66.
+- What there is of d comes from f_L < 0 (−0.10, t −2.5): the selection pattern (I12), not omitted constraints earning a premium (f_R ≈ 0).
+
+**Benchmarks.**
+- The time split does about as well: mean cross-sectional R² is 0.134 vs 0.140 for the network model.
+- Old-history loadings carry a negative premium: h_O −0.084, t −3.4; f_O −0.13, t −2.2.
+
+**Out of sample.**
+- R² ≈ −0.02 for every model.
+- The network-extra quintile spread is +0.05 $/MWh/month, t 0.5, with an unstable sign.
+- Cross-fitted mean |α| *rises* 5% (M0 → M1).
+
+**Interpretation.** Combined with I13/I14: FTR holders earn their profit on congestion the auction leaves unpriced, but path exposure to recently omitted constraints, measurable before the auction, does not predict which paths earn it. The omitted-constraint income behaves like an unpredictable network-event payoff, not a stable premium. That is consistent with a market that is competitive at the path level.
+
+**Missing pieces, per the auditor:**
+- time-series betas;
+- a GRS joint test;
+- an errors-in-variables treatment;
+- explicit portfolio weights and capacity;
+- the 2025 holdout.
