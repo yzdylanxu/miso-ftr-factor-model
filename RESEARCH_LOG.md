@@ -131,3 +131,43 @@ As a follow-up, form ten historical mean bins within each month and class and fi
 ### Temporal stability
 
 A fixed stability penalty with γ = λ reduces the root aggregate squared change on comparable coefficients by 23.4%. Pooled conditional RMSE moves from $10.3464 to $10.3484 and three-factor mean absolute alpha moves from $0.25897 to $0.25897 at displayed precision. Keep the simpler QP for the main presentation. The penalty uses only matching node and unique ID/metadata histories. The maximum projected gradient residual was below 3e-7. Tests compare the penalty with independent bounded least squares and the batched regressions with the previous HAC implementation.
+
+## 2026-12-04 · Is the downside premium a grid effect, a price effect, or neither? And a mean-CVaR LP
+
+Scripts `risk_checks.py` and `cvar_portfolio.py`, tests in `tests/test_risk_cvar.py`. Both run after `grid_characteristics.py` and keep intermediates in `work/riskcheck/` and `work/cvar/`. These runs were executed in a separate Linux environment with pandas 3.0.5, NumPy 2.5.3 and SciPy 1.18.1, not the pinned macOS venv. The recomputed fitted-downside quintile spread matches `grid-sort-months.csv` to within $0.00012/MWh in every month and class. Rerun both scripts in the project venv before citing the numbers.
+
+### Observed baseline and price controls
+
+For each path, recompute mean, volatility and 5% downside from observed hourly sink-minus-source MCC over the same trailing window and class hours as the fitted measures. Join the prompt clearing price per MWh from the award panel.
+
+- The average within-month Spearman correlation between fitted and observed downside is 0.998 across 120 month-class cross-sections. Quintile spreads are $0.509/MWh (fitted, HAC t = 3.41) and $0.512 (observed, t = 3.39). Their paired difference is −$0.0025 (p = 0.71). In 2024–2025 the spreads are $0.321 and $0.320. The downside ranking does not need the grid model; it is a property of each path's own congestion history.
+- With the two measures 0.998 correlated, the Fama–MacBeth regression containing both cannot separate them (coefficients 1.67 and −1.35 per SD, neither significant). Each alone, with observed mean, volatility and clearing price per MWh as controls, gives +$0.335 per SD (t = 4.17) for fitted and +$0.311 (t = 4.07) for observed. In 2024–2025 these are +$0.432 (t = 4.53) and +$0.400 (t = 5.52). Volatility enters negatively once downside is included (−$0.160, t = −2.34): the premium is associated with the loss tail, not with dispersion in general.
+- Downside and clearing price per MWh have an average Spearman correlation of −0.32, and 48% of awarded paths clear at negative prices. Within clearing-price quintiles the downside spread is $0.402 (t = 4.28) over 60 months and $0.316 (t = 2.39) over 2024–2025. By sign, the spread is $0.713 (t = 2.22) among counterflow paths (price < 0) and $0.210 (t = 1.27, p = 0.21) among prevailing-flow paths (price > 0). Neither subsample is significant alone in 2024–2025. The effect is concentrated in, but not explained away by, counterflow pricing.
+- MW-weighted quintile spreads are $0.448 (t = 4.03) and $0.291 in 2024–2025 (t = 3.42).
+- The historical mean of observed congestion still predicts lower profit (spread −$0.687, t = −1.93).
+
+Interpretation: paths with larger historical loss tails earn higher subsequent target profit, robustly to price, sign, weighting and mean/volatility controls. The measure built from fitted exposures carries the same information as the observed history, so the evidence is for a priced tail risk in FTRs rather than for a distinctively physical factor. The selection of downside followed exploratory tests (December 3–4) and the controls are post hoc.
+
+### Mean-CVaR portfolio LP
+
+For each delivery month and class, take the 400 most-awarded paths (known only after the auction), price-taking at the clearing price. Scenarios are the days of the trailing window. Maximize expected profit per MWh subject to CVaR95 of daily loss ≤ L, a 100 MW budget and 5 MW per path (Rockafellar–Uryasev LP, HiGHS through SciPy). L sweeps from the minimum attainable CVaR (θ = 0) to the CVaR of the unconstrained mean-maximizer (θ = 1). Two return models:
+
+- `naive`: expected profit and scenarios are raw historical congestion minus the current price.
+- `premium`: expected profit is a lagged cross-sectional prediction from observed downside, mean, volatility and price, with coefficients averaged over months up to t−2 and 12 months of history before trading (2022–2025). Scenarios are the prediction plus each path's demeaned historical daily congestion.
+
+Results over 48 months (2022–2025), per MWh of the 100 MW portfolio:
+
+| Portfolio | Mean profit | HAC t | Mean / monthly SD | Worst month | Realized CVaR | Ex-ante CVaR |
+|---|---|---|---|---|---|---|
+| Equal weight, 400 paths | 0.093 | 3.79 | 0.57 | −0.16 | 0.33 | 0.40 |
+| Premium θ = 0 (min CVaR) | 0.057 | 2.46 | 0.34 | −0.54 | 0.38 | −0.09 |
+| Premium θ = 0.5 | 0.451 | 2.30 | 0.30 | −2.62 | 3.36 | 4.03 |
+| Premium θ = 1 (max mean) | 0.487 | 2.03 | 0.27 | −3.19 | 4.06 | 8.13 |
+| Naive θ = 0 | 0.599 | 3.67 | 0.61 | −3.15 | 1.70 | −1.02 |
+| Naive θ = 1 | 0.379 | 1.87 | 0.31 | −3.64 | 2.95 | 1.33 |
+
+- The premium-model frontier is monotone out of sample: raising the CVaR limit raises realized profit and realized tail loss together. Holdings move from the 63rd to the 93rd percentile of downside and from 53% to 70% counterflow. Differences from equal weight are $0.27–0.40/MWh with p between 0.06 and 0.09. In 2024–2025, θ = 0.5 earns $0.284 (t = 2.73) against $0.086 for equal weight (difference p = 0.070).
+- No frontier portfolio improves on the equal-weight ratio of mean to monthly SD. Higher profit comes with proportionally more risk, consistent with compensation for bearing tail risk rather than an exploitable mispricing.
+- The naive model finds paths that never lost in the window (negative ex-ante CVaR), but realized daily CVaR is 1.7–3.0 and worst months reach −$4.5/MWh. Its 2022–2025 profit is concentrated in 2022–2023; in 2024–2025 no naive portfolio is significant (largest $0.229, t = 1.23). Historical scenarios understate the future tail when the level of past congestion is used as the forecast.
+
+Limitations: the universe is selected from realized awards, the investor is a price-taker, profits are contractual targets, CVaR is on daily average profit within the month, and θ, the budget, the cap and the 400-path universe were fixed without tuning. The premium regression uses the same characteristics found in exploratory sorts.

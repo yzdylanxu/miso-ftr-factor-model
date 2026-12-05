@@ -154,3 +154,14 @@ VECLIB_MAXIMUM_THREADS=4 OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 .venv/bin/pyth
 5. Fit the same path regressions as in the December 3 study on each model's cross-fitted factor series. For SVD, truncate to each leading rank *before* rotating that subspace toward its January 2021 anchor. This preserves the true rank-k span, whereas the earlier first three aligned coordinates could mix all 20 directions. For direct factors, repeat each sort after removing both endpoint buckets. All models share the same test paths and observed dates within each sample. [Pricing comparison](research/grid-pricing.csv) · [Rank figure](research/grid-rank.svg)
 
 Rank selection minimizes 2021–2023 mean absolute alpha separately for each basis family. Evaluation re-estimates the path intercepts and betas in 2024–2025 with those ranks fixed. The recurring-path thresholds are 24 of 36 months for validation, 16 of 24 for evaluation, and 36 of 60 for the original pooled comparison. Short evaluation histories make large-rank coefficients imprecise. This chronological check is exploratory because previous analyses used the same years. The original pooled results and proposed pricing tests are described in the research log.
+
+
+## Downside robustness checks and mean-CVaR portfolio
+
+Run after the physical-risk sequence. Outputs: `research/risk-checks*.csv`, `research/cvar-*.csv`, `research/cvar-frontier.{png,svg}`. Details and results are in RESEARCH_LOG.md (2026-12-04, second entry).
+
+```bash
+.venv/bin/python risk_checks.py
+.venv/bin/python cvar_portfolio.py
+.venv/bin/python -m pytest -q tests/test_risk_cvar.py
+```
