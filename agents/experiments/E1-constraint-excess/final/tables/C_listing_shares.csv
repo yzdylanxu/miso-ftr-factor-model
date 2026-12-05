@@ -1,0 +1,16 @@
+category,list,months,mean_share,mean_share_all_months,real_minus_list,paired_hac_t,p
+seen,real,12,0.533944,0.533944,,,
+seen,placebo,12,0.396529,,0.137416,5.40628,0.000214602
+seen,history_topN,12,0.903406,,-0.369461,-9.44767,1.3004e-06
+seen,random,12,0.28549,,0.248454,6.74633,3.17292e-05
+seen,history_topN_matchedN,12,0.83213,,-0.298186,-7.75716,8.74616e-06
+N-fam,real,12,0.463694,0.463694,,,
+N-fam,placebo,12,0.401898,,0.0617961,1.35763,0.20178
+N-fam,history_topN,12,0.82806,,-0.364366,-9.15027,1.78212e-06
+N-fam,random,12,0.20603,,0.257664,7.5883,1.07559e-05
+N-fam,history_topN_matchedN,12,0.652884,,-0.18919,-5.03687,0.000379832
+N-dev,real,12,0.174587,0.174587,,,
+N-dev,placebo,12,0.0901766,,0.0844108,2.39299,0.0356725
+N-dev,history_topN,12,0,,0.174587,9.09608,1.88908e-06
+N-dev,random,12,0,,0.174587,9.09608,1.88908e-06
+N-dev,history_topN_matchedN,12,0,,0.174587,9.09608,1.88908e-06

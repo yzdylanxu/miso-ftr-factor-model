@@ -103,3 +103,96 @@ The bounded QP model reduces mean absolute path alpha by 10.2% relative to the e
 Adding physical factors to the market raises mean absolute alpha to $0.328 while lowering the nominal rejection share to 16.5%. Adding physical factors to market plus statistical factors increases mean adjusted R² from 9.07% to 10.31% and mean absolute alpha from $0.327 to $0.330. The grid variables capture common variation. Evidence for distinctive compensation for physical risk remains weak.
 
 High minus low physical score portfolios earn $0.341/MWh (HAC t = 1.59, p = 0.121). The statistical spread is $0.343. Their paired difference is −$0.0019 (p = 0.944). Peak-only physical exposure gives $0.497 (p = 0.096), an exploratory subgroup finding. With only 36 months of sorts and closely related factors, uncertainty remains large. Results and commands are in the README's asset pricing section.
+
+## 2026-12-04 · Does SVD discard economically relevant grid information?
+
+Branch `research/physical-risk-and-rank`. Run the physical-risk sequence in README after the existing pricing study. The new routines keep their own intermediates under `work/grid/`. The unchanged benchmark uses matched gross prompt buy target profit in dollars per applicable MW-hour.
+
+### Three distinct comparisons
+
+1. Project conditional hourly physical predictions onto the training SVD basis. The full model has $10.3464/MWh RMSE, versus $12.2937 at rank 3 and $11.5795 at rank 10. Compression loses hourly detail. The entire uncompressed RMSE series reproduces the previous bounded QP to floating-point precision.
+2. Construct equal-weight top-minus-bottom fifth portfolio payoffs from historical fitted mean, volatility and downside. Compare the same sorts with and without projecting the training fit to three dimensions. Cross-fitted three-portfolio mean absolute alpha moves from $0.30094 with full exposures to $0.30157 with compressed exposures on 2,943 paths. In 2024–2025 the corresponding estimates are $0.39916 and $0.38520. The monthly unadjusted downside spread difference is $0.00896 (paired HAC p = 0.880 pooled). There is little consistent benefit from dispensing with SVD in these sorts.
+3. The SVD score model fits contemporaneous cross-sectional slopes on nodes outside both test endpoint groups. The direct risk models build cross-fitted path portfolios. Comparing these two approaches changes factor construction as well as compression. Rank-k SVD now uses the leading k vectors before alignment, which differs from retaining k coordinates after a 20-dimensional rotation. Consequently the three-factor estimates differ from December 3.
+
+### Pricing results and sensitivity
+
+The pooled MW market has mean absolute alpha of $0.30591, compared with $0.26810 for one physical SVD factor, $0.25897 for three, and $0.25816 for three statistical factors. Shares of nominally significant alphas at 10% are 20.76%, 16.00%, 17.30%, and 17.94% respectively. Five physical directions give the smallest pooled mean absolute alpha among the tested physical SVD ranks ($0.25607). Retain rank 3 under the chronological selection rule. Each SVD family selected three factors on the 2,044 validation paths.
+
+The 2024–2025 evaluation uses 3,986 paths with at least 16 observations, fitting path coefficients on those observations. Physical rank 3 produces $0.34980 versus market $0.35155 and statistical $0.36035, with 23.98% significant alphas for physical versus 22.50% for market. The pooled advantage is substantially weaker in these later years. Samples differ across time periods, and all years were explored previously. High-rank evaluation regressions have few residual degrees of freedom. Path-specific p-values use three-lag calendar HAC with Student t reference. The fraction rejected is descriptive.
+
+The five direct characteristics together give $0.30027 pooled mean absolute alpha. Among the individual characteristics, concentration gives $0.25654 pooled. Its matched high-minus-low spread is −$0.12718 pooled and −$0.00612 in 2024–2025 (p = 0.918 in the latter period). Selection among many single-characteristic variants is exploratory.
+
+### Downside risk and controls
+
+Define downside as the negative mean of the worst 5% of fitted historical hourly path congestion in the applicable class. High-minus-low target profits are $0.50922 (HAC t = 3.41, p = 0.00117, BH q = 0.00352 across 24 original sort tests). The comparable rank-3 compressed spread is $0.50026. Full-portfolio sorts use all available awarded paths with loadings in each month and weight peak and off-peak equally. They differ from the recurring-path alpha tests and the prior factor-premium forecast sorts.
+
+As a follow-up, form ten historical mean bins within each month and class and five volatility bins within each mean bin. Compare equal counts from the highest and lowest fifths of downside inside each cell. The spread is $0.20096 over 60 months (HAC t = 3.55) and $0.17121 over the last 24 (t = 4.97). These post hoc controls reduce confounding from general volatility and direction. Residual price, location, selection and skewness effects remain possible. The result is an association with target profit and requires further evidence to attribute it specifically to compensation for risk. [Paired and matched checks](research/grid-sensitivity.csv)
+
+### Temporal stability
+
+A fixed stability penalty with γ = λ reduces the root aggregate squared change on comparable coefficients by 23.4%. Pooled conditional RMSE moves from $10.3464 to $10.3484 and three-factor mean absolute alpha moves from $0.25897 to $0.25897 at displayed precision. Keep the simpler QP for the main presentation. The penalty uses only matching node and unique ID/metadata histories. The maximum projected gradient residual was below 3e-7. Tests compare the penalty with independent bounded least squares and the batched regressions with the previous HAC implementation.
+
+## 2026-12-04 · Is the downside premium a grid effect, a price effect, or neither? And a mean-CVaR LP
+
+Scripts `risk_checks.py` and `cvar_portfolio.py`, tests in `tests/test_risk_cvar.py`. Both run after `grid_characteristics.py` and keep intermediates in `work/riskcheck/` and `work/cvar/`. These runs were executed in a separate Linux environment with pandas 3.0.5, NumPy 2.5.3 and SciPy 1.18.1, not the pinned macOS venv. The recomputed fitted-downside quintile spread matches `grid-sort-months.csv` to within $0.00012/MWh in every month and class. **Superseded by the December 5 pinned-environment rerun and corrected CVaR values below.**
+
+### Observed baseline and price controls
+
+For each path, recompute mean, volatility and 5% downside from observed hourly sink-minus-source MCC over the same trailing window and class hours as the fitted measures. Join the prompt clearing price per MWh from the award panel.
+
+- The average within-month Spearman correlation between fitted and observed downside is 0.998 across 120 month-class cross-sections. Quintile spreads are $0.509/MWh (fitted, HAC t = 3.41) and $0.512 (observed, t = 3.39). Their paired difference is −$0.0025 (p = 0.71). In 2024–2025 the spreads are $0.321 and $0.320. The downside ranking does not need the grid model; it is a property of each path's own congestion history.
+- With the two measures 0.998 correlated, the Fama–MacBeth regression containing both cannot separate them (coefficients 1.67 and −1.35 per SD, neither significant). Each alone, with observed mean, volatility and clearing price per MWh as controls, gives +$0.335 per SD (t = 4.17) for fitted and +$0.311 (t = 4.07) for observed. In 2024–2025 these are +$0.432 (t = 4.53) and +$0.400 (t = 5.52). Volatility enters negatively once downside is included (−$0.160, t = −2.34): the premium is associated with the loss tail, not with dispersion in general.
+- Downside and clearing price per MWh have an average Spearman correlation of −0.32, and 48% of awarded paths clear at negative prices. Within clearing-price quintiles the downside spread is $0.402 (t = 4.28) over 60 months and $0.316 (t = 2.39) over 2024–2025. By sign, the spread is $0.713 (t = 2.22) among counterflow paths (price < 0) and $0.210 (t = 1.27, p = 0.21) among prevailing-flow paths (price > 0). Neither subsample is significant alone in 2024–2025. A direct test of the sign-group difference is reported on December 5.
+- MW-weighted quintile spreads are $0.448 (t = 4.03) and $0.291 in 2024–2025 (t = 3.42).
+- The historical mean of observed congestion still predicts lower profit (spread −$0.687, t = −1.93).
+
+Interpretation: paths with larger historical loss tails earn higher subsequent target profit, robustly to price, sign, weighting and mean/volatility controls. The measure built from fitted exposures carries the same information as the observed history, so the evidence is for a priced tail risk in FTRs rather than for a distinctively physical factor. The selection of downside followed exploratory tests (December 3–4) and the controls are post hoc.
+
+### Mean-CVaR portfolio LP
+
+For each delivery month and class, take the 400 most-awarded paths (known only after the auction), price-taking at the clearing price. Scenarios are the days of the trailing window. Maximize expected profit per MWh subject to CVaR95 of daily loss ≤ L, a 100 MW budget and 5 MW per path (Rockafellar–Uryasev LP, HiGHS through SciPy). L sweeps from the minimum attainable CVaR (θ = 0) to the CVaR of the unconstrained mean-maximizer (θ = 1). Two return models:
+
+- `naive`: expected profit and scenarios are raw historical congestion minus the current price.
+- `premium`: expected profit is a lagged cross-sectional prediction from observed downside, mean, volatility and price, with coefficients averaged over months up to t−2 and a January 2022 start with 11 coefficient months initially available (2022–2025). Scenarios are the prediction plus each path's demeaned historical daily congestion.
+
+Results over 48 months (2022–2025), per MWh of the 100 MW portfolio:
+
+| Portfolio | Mean profit | HAC t | Mean / monthly SD | Worst month | Realized CVaR | Ex-ante CVaR |
+|---|---|---|---|---|---|---|
+| Equal weight, 400 paths | 0.093 | 3.79 | 0.57 | −0.16 | 0.33 | 0.40 |
+| Premium θ = 0 (min CVaR) | 0.057 | 2.46 | 0.34 | −0.54 | 0.38 | −0.09 |
+| Premium θ = 0.5 | 0.451 | 2.30 | 0.30 | −2.62 | 3.36 | 4.03 |
+| Premium θ = 1 (max mean) | 0.487 | 2.03 | 0.27 | −3.19 | 4.06 | 8.13 |
+| Naive θ = 0 | 0.599 | 3.67 | 0.61 | −3.15 | 1.70 | −1.02 |
+| Naive θ = 1 | 0.379 | 1.87 | 0.31 | −3.64 | 2.95 | 1.33 |
+
+- The premium-model frontier turns down at the final point as realized tail loss rises. Holdings move from the 63rd to the 93rd percentile of downside and from 53% to 70% counterflow. Differences from equal weight are $0.27–0.40/MWh with p between 0.06 and 0.09. In 2024–2025, θ = 0.5 earns $0.284 (t = 2.73) against $0.086 for equal weight (difference p = 0.070).
+- No premium-model portfolio improves on the equal-weight ratio of mean to monthly SD. Higher profit comes with proportionally more risk, consistent with compensation for bearing tail risk rather than an exploitable mispricing.
+- The naive model finds paths that never lost in the window (negative ex-ante CVaR), but realized daily CVaR is 1.7–3.0 and worst months reach −$4.5/MWh. Its 2022–2025 profit is concentrated in 2022–2023; in 2024–2025 no naive portfolio is significant (largest $0.229, t = 1.23). Historical scenarios understate the future tail when the level of past congestion is used as the forecast.
+
+Limitations: the universe is selected from realized awards, the investor is a price-taker, profits are contractual targets, CVaR is on daily average profit within the month, and θ, the budget, the cap and the 400-path universe were fixed without tuning. The premium regression uses the same characteristics found in exploratory sorts.
+
+## 2026-12-04 — Agent-driven factor model, M0 setup (branch `agent-factor-model`)
+- Fetched `lmp-2020`, `bc-2020`, `ftr-2020-12` and the two April 2023 daily reports into `data_acquired/` (SHA-256 match). Created `.venv` (Python 3.13, pinned requirements).
+- Commands: `scripts/check_baseline.py stage`, `run_analysis.py --data work/v0.1-inputs --out work/v0.1-reproduction`, `summarize.py`, `scripts/check_baseline.py compare` (11/11 pass); `build_panel.py` (70 s); `rolling_factors.py`; `summarize_rolling.py`; `pricing.py`. All committed research tables reproduced to ≤1e-10 relative (QP `kkt_residual` diagnostic ≈1e-7).
+- Added agent board `agents/` (charter, config, holdout-locked `data_access.py`, decision log) and `tests/test_holdout_lock.py`. AGENTS.md renamed to CLAUDE.md with standing rules for accessibility, network content, honesty and the 2025 holdout.
+
+## 2026-12-04 — Agent-driven factor model, M1–M3 (branch `agent-factor-model`)
+The full dated log of parent decisions is in `agents/decisions.md`; findings are in `agents/INSIGHTS.md` (I1–I15).
+
+- **Gate 1:** the user rejected realized-μ reconstruction as a test, because it is the DC-OPF identity (I2). The user also rejected the history-based fair value, which is just the trailing payoff (I1). The direction became constraint excess returns S_k − λ^A_k, with λ^A_k = −MarginalCost from the published auction binding constraints, bridged to DA IDs (I9).
+- **E1** (`agents/experiments/E1-constraint-excess/`, commit 7312f61) is an accounting decomposition of 2021–24 target profit by constraint group. It was verified and audited. Kept paths earned $199.6M. Unlisted seen constraints (U-seen) contributed +$213.5M (t 5.9). Listed sporadic constraints contributed −$56.3M, and the m−6 placebo shows that loss is selection. The price shrinkage with binding frequency is the same for auction and history prices (I12). The alpha test fails.
+- **E2** (`agents/experiments/E2-network-factor-model/`, commit 810850a) is a BARRA-style fundamental model with ex-ante loadings by group from the previous published list. The primary test (omitted-recent minus listed premium) gives d = 0.0955 $/MWh, t = 1.09, so it **FAILS**. The joint test gives t = 0.66. Out-of-sample R² ≈ −0.02 for all models, and the quintile sort is insignificant. Alphas rise by 5%. Interpretation (I15): unpriced-congestion income is real but not predictable ex ante at the path level.
+- **2025 holdout:** not run. The permission classifier blocked unlocking it, and the user then chose to go straight to the report. 2025 stays untouched for a later clean test.
+- **Report:** workflow `ftr-report` (Sonnet writer → Haiku industry reader, Sonnet numbers checker and Haiku skeptic → Sonnet reviser) writes `report/ftr_factor_model_agents.md`. No TeX or pandoc engine is installed, so the report is Markdown.
+
+## 2026-12-05 — Integration and frozen evaluation
+
+Combined the physical-risk branch and the agent-factor-model development work. Retained both instruction files, the frozen pilot, the original development results and the earlier Linux snapshot (7dc2daa). Commands are in the README under Final evaluation. No raw data changed.
+
+- The user authorized completion of the reserved-year experiments. The original E2 final path counted 2025 twice because the permission-aware month accessor already included it. Interrupted the invalid schedule during 2021 delivery processing, isolated the interrupted cache, switched to fixed TRAIN and HOLDOUT ranges, and made exposure writes atomic. The corrected run has 60 distinct months. Both scripts verified the frozen name hashes. The poster builder compares all original 48 monthly contrast rows with their replay and independently checks the final t statistics. No thresholds, factor definitions or cut points were tuned. The 2025 data were previously used elsewhere in this project.
+- E1 in 2025 assigns $50.54M to previously seen but unlisted constraints, against $51.01M total on modeled paths. The residual is −$14.30M following +$16.29M in 2024. Across five years the group is positive every month, with $264.01M against $250.65M modeled total. Use the annual CSV for these numbers. The automated E1 2025-only alpha diagnostic has very few residual degrees of freedom and is unsuitable for inference. Its June 2024 worked example remains a development illustration.
+- E2 omitted-recent minus listed equals 0.26355 in 2025 (t 2.004, two-sided p 0.0703, 10 positive months), and 0.12908 overall (t 1.726, p 0.0896). The frozen development test failed. See poster/data/network_test.csv. The 2025 network forecast beats price alone but trails the expanding class mean. Current clearing price and awards condition this exercise.
+- Replayed observed risk from the monthly and grid caches with the pinned Python environment and reran risk_checks.py and cvar_portfolio.py. The spread estimates agree with the Linux results at poster precision. The fitted minus observed spread is −$0.00255/MWh (p 0.706). Within-price spread excluding 2022 is +$0.309 (t 3.76). The difference between the negative- and positive-price spreads is imprecise (p 0.289). See poster/data/risk_spreads.csv.
+- Corrected reporting CVaR to use the same fractional boundary observation as the LP. This supersedes December 4 tail values. No budget, scenario or allocation objective changed. January 2022 uses 11 available coefficient months through November 2021. Equal-weight and θ = 0.50 realized CVaRs are $0.347 and $3.636/MWh. At θ = 1 realized profit falls from $0.495 to $0.487 versus θ = 0.75. The naive minimum-CVaR mean/SD exceeds equal weight (0.608 vs 0.571) in 2022–25 but trails it in 2024–25 (0.216 vs 0.664).
+- Generated and visually checked five PNG/SVG pairs with supporting data. Next research priority is matching sensitivity, then a genuinely fresh sample with point-in-time bids and funded settlement data.

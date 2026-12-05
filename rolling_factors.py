@@ -35,12 +35,20 @@ def align(matrix, labels, target):
                              shape=(matrix.shape[0], len(target)))
 
 
-def fit_exposures(x, y, alpha=ALPHA, bound=1.0):
+def fit_exposures(x, y, alpha=ALPHA, bound=1.0, prior=None, gamma=0.0):
     """Solve independent box QPs by active sets using a common inverse Hessian."""
     gram = (x.T @ x).toarray()
     gram.flat[::len(gram)+1] += alpha
-    factor = cho_factor(gram, check_finite=False)
     rhs = x.T @ y
+    if gamma:
+        # Each group of nodes has the same set of eligible prior rows.
+        eligible = np.isfinite(prior[:, 0])
+        if not np.array_equal(np.isfinite(prior), np.broadcast_to(eligible[:, None], rhs.shape)):
+            raise ValueError('Group nodes with identical prior coverage')
+        idx = np.flatnonzero(eligible)
+        gram[idx, idx] += gamma
+        rhs[eligible] += gamma * prior[eligible]
+    factor = cho_factor(gram, check_finite=False)
     ridge = cho_solve(factor, rhs, check_finite=False)
     constrained = ridge.copy()
     changed = np.flatnonzero((np.abs(ridge) > bound).any(axis=0))
@@ -111,7 +119,7 @@ def score(month, bases, diagnostic):
     pd.DataFrame([diagnostic]).to_csv(OUT / f'{month}-fit.csv', index=False)
 
 
-def run_month(month):
+def training_data(month):
     # Omit the entire month immediately preceding delivery as an auction timing buffer.
     start = max(pd.Period('2020-01'), month - 13)
     training = pd.period_range(start, month - 2, freq='M')
@@ -123,6 +131,11 @@ def run_month(month):
         nodes = nodes.intersection(prices.columns[prices.notna().all()])
     y = np.vstack([prices[nodes].to_numpy() for prices, _, _ in chunks])
     y -= y[:, [nodes.get_loc(REFERENCE)]]
+    return training, nodes, ids, x, y
+
+
+def run_month(month):
+    training, nodes, ids, x, y = training_data(month)
     ridge, bounded, residual = fit_exposures(x, y)
     current, mu, labels = load_month(month)
     test = align(mu, labels, ids)
