@@ -152,3 +152,14 @@ This is a BARRA-style monthly cross-section of path profit on ex-ante loadings x
 - The final E1 run gives N-dev listed share 0.12 (real) vs 0.05 (m−6 placebo), t 3.1. Round 2 gave 10.3% vs 7.8%, t 1.3.
 - Absolute coverage is still small.
 - The window ends at m−2, so this may be recency (a device that bound in m−1) rather than foresight. It is untested.
+
+## I16. Network mapping (E3, exploratory, 2026-12-05)
+- **Auction contingency codes are learnable.** Tier-1 rows map 916 codes to DA contingency text, with 99% purity.
+- **More auction marginal cost links to exact DA IDs:** 80.3%, up from 68%, by matching branch plus contingency.
+- **Most still-unmatched marginal cost is on devices DA never binds** (about 9.4% of MC): auction charges with no DA payout.
+- **The ridge B is physically located on the right lines:**
+  - Its extreme nodes sit in the constraint's own areas 7–10× more often than chance.
+  - Nodes named after the constraint's stations sit at about the 91st–98th percentile of |B|.
+  - The two ends of a line sit on opposite sides, with median 99.7th percentile exposure (28 lines).
+- **Contingency text maps to known branches for only 30% of mass.** So a hierarchical line + contingency ridge is feasible, while an LODF-structured B is not.
+- Details: `agents/experiments/E3-network-map/notes.md`.
