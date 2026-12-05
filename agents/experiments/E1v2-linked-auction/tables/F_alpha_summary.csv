@@ -1,0 +1,4 @@
+group,paths,mean_abs_alpha_M0,mean_abs_alpha_M1,mean_abs_alpha_change,median_abs_alpha_M0,median_abs_alpha_M1,share_abs_t_gt2_M0,share_BH10_M0,share_abs_t_gt2_M1,share_BH10_M1,median_adjR2_M0,median_adjR2_M1,median_adjR2_gain,pass_mean_abs_alpha_falls_10pct
+Pooled,5499,0.369995,0.557592,0.507026,0.171444,0.258964,0.165485,0.0338243,0.1002,0.00236407,-0.00892894,0.0946508,0.066703,False
+Peak,2843,0.378887,0.593253,0.565778,0.192798,0.289554,0.15547,0.0249736,0.0939149,0.00246219,-0.00953394,0.080337,0.0567281,False
+Off-peak,2656,0.360477,0.51942,0.440924,0.15197,0.221685,0.176205,0.0545934,0.106928,0.00225904,-0.00831444,0.109246,0.0744302,False

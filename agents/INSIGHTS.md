@@ -163,3 +163,27 @@ This is a BARRA-style monthly cross-section of path profit on ex-ante loadings x
   - The two ends of a line sit on opposite sides, with median 99.7th percentile exposure (28 lines).
 - **Contingency text maps to known branches for only 30% of mass.** So a hierarchical line + contingency ridge is feasible, while an LODF-structured B is not.
 - Details: `agents/experiments/E3-network-map/notes.md`.
+
+## I17. E1 rerun with the new auction–DA linking (E1v2, 2026-12-05)
+**Linking coverage.**
+- Contingency codes learned point in time, plus line-level pricing for rows where only the branch matches, link **86% of auction marginal cost**, against 68% priced in E1.
+- Attributed auction charge is $511.9M of the $536.4M actually paid (95%).
+- With the hierarchical ridge B it is 98%.
+
+**Group profits, 2021–24, $M.** Total profit is unchanged at $199.6M.
+
+| Group | E1 | E1v2 |
+|---|---:|---:|
+| Listed (all four groups) | −67.4 | −146.0 |
+| L-spor | −56.3 | −108.2 (t −5.0) |
+| U-seen | +213.5 | +196.1 |
+| Mismatch M | +19.6 | +117.5 |
+
+**Why M moved.** In E1, about a quarter of the auction charge was unattributed and sat in M as a negative. That hid a large payoff residual: +$141.9M of DA congestion income not reproduced by B × S, such as new devices and B error.
+
+**What did not change.**
+- The selection reading holds. The m−6 placebo loses as much on L-spor: real − placebo +0.003, t 0.3.
+- The fit check holds. Out-of-node R² 0.973; utility-area holdout 0.884 (new, saved); path R² 0.704.
+- The hierarchical ridge barely changes groups (within $5M).
+
+Details: `agents/experiments/E1v2-linked-auction/notes.md`.
