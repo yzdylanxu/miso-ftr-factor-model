@@ -1,6 +1,8 @@
 # A Power System Factor Model for Financial Transmission Rights
 
-This is a reproducible empirical research pilot for the proposal *A Power System Factor Model for Financial Transmission Rights* (November 2026). It is not an investment strategy or a simulation of executable returns. The dependent variable is contractual target profit, not actual settlement cash flows.
+**Start with the [illustrated walkthrough](report/WALKTHROUGH.md) and [poster figures and data](poster/README.md).** The [final reproduction steps](#final-evaluation-and-poster-reproduction) include the reserved 2025 experiments. The study covers 2021–25 and uses 2020 for history.
+
+This is a reproducible empirical research project for the proposal *A Power System Factor Model for Financial Transmission Rights* (November 2026). It is not an investment strategy or a simulation of executable returns. The dependent variable is contractual target profit, not actual settlement cash flows.
 
 The original SPP proposal motivated the factor model. The empirical pilot uses MISO public reports. The [research log](RESEARCH_LOG.md) records the baseline reproduction and acquisition audit. The [five-year design](research/FIVE_YEAR_DESIGN.md) covers the next implementation stage.
 
@@ -130,7 +132,7 @@ Run after the complete monthly panel and rolling bases. The pricing script uses 
 .venv/bin/python -m unittest discover -s tests
 ```
 
-[Path pricing errors](research/pricing-alphas.csv) and [year omissions](research/pricing-omit-year.csv) summarize the time-series tests. The full per-path results and intermediate inputs are in `work/pricing/`. [Monthly factor payoffs](research/pricing-factors.csv) feed the [premium diagnostics](research/pricing-premia.csv). [Exposure sorts](research/pricing-sorts.csv) and [spread tests](research/pricing-spreads.csv) assess whether previously observed exposures and payoffs distinguish subsequent average profits. Use [the alpha chart](research/pricing-comparison.svg) and [the spread chart](research/pricing-spread.svg) for the poster. The December 3 research log describes the design and interpretation.
+[Path pricing errors](research/pricing-alphas.csv) and [year omissions](research/pricing-omit-year.csv) summarize the time-series tests. The full per-path results and intermediate inputs are in `work/pricing/`. [Monthly factor payoffs](research/pricing-factors.csv) feed the [premium diagnostics](research/pricing-premia.csv). [Exposure sorts](research/pricing-sorts.csv) and [spread tests](research/pricing-spreads.csv) assess whether previously observed exposures and payoffs distinguish subsequent average profits. Use [the alpha chart](research/pricing-comparison.svg) and [the spread chart](research/pricing-spread.svg) for the earlier specification. The December 3 research log describes the design and interpretation.
 
 The pricing specification uses three aligned directions and excludes the endpoint groups of each tested path when constructing factor payoffs. The 20-direction full-node reconstruction tables measure a different quantity. To replicate a path regression, use the corresponding month, class, and endpoint group pair in `work/pricing/factors.pkl`. The published monthly averages across exclusion groups are for summary inference.
 
@@ -163,5 +165,22 @@ Run after the physical-risk sequence. Outputs: `research/risk-checks*.csv`, `res
 ```bash
 .venv/bin/python risk_checks.py
 .venv/bin/python cvar_portfolio.py
-.venv/bin/python -m pytest -q tests/test_risk_cvar.py
+.venv/bin/python -m unittest discover -s tests -p 'test_risk_cvar.py'
 ```
+
+## Final evaluation and poster reproduction
+
+Use Python 3.13 with all three pinned requirements files. First run the monthly panel, rolling, pricing and physical-risk steps above, followed by the downside and portfolio scripts. The development tables, name hashes and E1 cut points are versioned. The two optional development commands below regenerate those outputs from trusted local monthly caches. Leave FINAL_HOLDOUT unset for development. Use a fresh work directory when inputs or model definitions change.
+
+```bash
+export VECLIB_MAXIMUM_THREADS=2 OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2
+export MPLCONFIGDIR="$PWD/work/mpl"
+.venv/bin/python agents/experiments/E1-constraint-excess/run.py
+.venv/bin/python agents/experiments/E2-network-factor-model/run.py
+FINAL_HOLDOUT=1 .venv/bin/python agents/experiments/E1-constraint-excess/run.py --final
+FINAL_HOLDOUT=1 .venv/bin/python agents/experiments/E2-network-factor-model/run.py --final
+.venv/bin/python scripts/build_poster.py
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+The final commands intentionally enable 2025 for one process each. E1 writes the 2025 decomposition. E2 replays 2021–24 and adds the reserved year once. See `findings.primary.holdout_2025_only` in [the final E2 result](agents/experiments/E2-network-factor-model/final/result.json). Its primary_test.csv describes the original development thresholds. Secondary outputs have different samples and some illustrative figures retain development dates. Use [the poster tables](poster/data/) for reconciled comparisons. The five-year grid studies already used 2025, so it is no longer a fresh test set. The [December 4 report](report/ftr_factor_model_agents.md) is a historical development snapshot.

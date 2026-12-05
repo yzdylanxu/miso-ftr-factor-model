@@ -1,0 +1,6 @@
+quintile,n,window_hours_min,window_hours_max,auction_mean_ratio,auction_median_ratio,auction_pooled_ratio,auction_share_S0,n_hist_nonzero,hist_mean_ratio,hist_median_ratio,hist_pooled_ratio_all,hist_pooled_ratio_nonzero,hist_share_S0_nonzero
+1,476,0,1,0.154207,0,0.125287,0.907563,36,25.1,0,1063.44,33.8486,0.861111
+2,815,2,28,0.627764,0,0.201532,0.831902,815,7.01376,0,2.71685,2.71685,0.831902
+3,744,29,84,1.09301,0,0.307161,0.75672,744,2.37198,0,1.6345,1.6345,0.75672
+4,766,85,233,1.01238,0,0.315058,0.652742,766,1.05962,0,0.789129,0.789129,0.652742
+5,526,234,2318,0.462864,0,0.471179,0.560837,526,0.612413,0,0.570062,0.570062,0.560837

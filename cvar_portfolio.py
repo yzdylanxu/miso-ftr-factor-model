@@ -1,4 +1,4 @@
-"""Mean-CVaR FTR portfolio LP with a rolling out-of-sample backtest.
+"""Mean-CVaR FTR portfolio LP with a retrospective rolling allocation.
 
 Each delivery month t and class, an investor buys prompt obligations at the auction clearing
 price. Scenarios are the days of the trailing estimation window (months t-13 .. t-2, as in
@@ -14,7 +14,7 @@ Two return models:
   naive   mu_i = historical mean scenario profit; scenarios are raw historical days.
   premium mu_i = lagged Fama-MacBeth prediction from observed downside, mean, volatility and
           price (coefficients averaged over months <= t-2); scenarios are mu_i plus the
-          path's demeaned historical daily congestion, so CVaR measures dispersion only.
+          path's demeaned historical daily congestion, so the forecast shifts the loss distribution.
 
 L sweeps from the minimum attainable CVaR (theta = 0) to the CVaR of the unconstrained
 mean-maximizing portfolio (theta = 1). Realized performance uses the delivery month's
@@ -27,7 +27,7 @@ import pandas as pd
 from scipy import sparse
 from scipy.optimize import linprog
 
-from build_panel import ROOT, TABLES, WORK
+from build_panel import ROOT, TABLES
 from pricing import MONTHS, infer
 from risk_checks import OUT as RISK, mcc, window
 from run_analysis import peak_mask
@@ -38,7 +38,7 @@ CAP = 5.0             # MW per path, so at least 20 paths
 UNIVERSE = 400        # most-awarded paths per month and class
 THETAS = (0.0, 0.25, 0.5, 0.75, 1.0)
 FEATURES = ['obs_downside', 'obs_mean', 'obs_volatility', 'price_mwh']
-FIRST_PREDICTION = 12  # months of coefficient history before the premium model trades
+FIRST_PREDICTION = 12  # January 2022 start, 11 coefficients available through t-2
 OUT = ROOT / 'work/cvar'
 
 
@@ -100,15 +100,15 @@ def solve(mu, r, limit=None):
 
 
 def lp_cvar(loss):
-    """Rockafellar-Uryasev CVaR exactly as the LP constraint defines it (total $, not per MW)."""
+    """Rockafellar-Uryasev CVaR exactly as the LP constraint defines it (in input loss units)."""
     k = 1.0 / ((1 - ALPHA) * len(loss))
     return min(eta + k * np.maximum(loss - eta, 0).sum() for eta in np.unique(loss))
 
 
 def cvar(loss):
     """Mean of the worst (1 - ALPHA) share of losses (per MW of portfolio, $/MWh)."""
-    count = max(1, int(np.ceil((1 - ALPHA) * len(loss) - 1e-9)))
-    return np.sort(loss)[-count:].mean()
+    # Use the fractional boundary day, just as in the LP objective.
+    return lp_cvar(loss)
 
 
 def run_month(month, betas):
@@ -219,9 +219,9 @@ def figure():
     for name, label, marker in [('equal_weight', 'Equal weight', 's'), ('mw_weight', 'MW weight', 'D')]:
         row = table.loc[name]
         ax.scatter(row.realized_cvar, row.mean_profit, color=GRAY, marker=marker, s=60, zorder=3, label=label)
-    ax.set_xlabel('Realized daily CVaR 95% in delivery month ($/MWh per MW)')
+    ax.set_xlabel('Realized daily CVaR 95% in delivery month ($/MWh)')
     ax.set_ylabel('Mean monthly target profit ($/MWh)')
-    ax.set_title('Out-of-sample mean-CVaR frontier, 2022-2025', loc='left', color=INK, fontweight='bold', pad=14)
+    ax.set_title('Retrospective portfolio outcomes, 2022-2025', loc='left', color=INK, fontweight='bold', pad=14)
     ax.spines[['right', 'top']].set_visible(False)
     ax.grid(alpha=.22)
     ax.legend(frameon=False, fontsize=11, loc='lower right')

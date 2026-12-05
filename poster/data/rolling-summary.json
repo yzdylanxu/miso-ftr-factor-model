@@ -1,0 +1,30 @@
+{
+  "eligible": 2819354,
+  "matched": 2811142,
+  "match_rate": 0.9970872760213865,
+  "mw_match_rate": 0.9971469388693505,
+  "profit_dollars": 262615772.19299996,
+  "profit_per_mwh": 0.07432888879913274,
+  "positive_months": 46,
+  "max_price_error": 0.0050000000903764,
+  "max_projected_gradient": 2.682209014892578e-07,
+  "windows_with_active_bounds": 46,
+  "bounded_beats_ridge_months": 15,
+  "conditional_rmse": {
+    "mean": 14.80390620698169,
+    "ridge": 10.349745961713229,
+    "bounded": 10.346375451593476
+  },
+  "conditional_rmse_excluding_feb_2021": {
+    "ridge": 9.173585142584717,
+    "bounded": 9.172460309705755
+  },
+  "held_nodal_profit_rmse": {
+    "bounded": 3.08879652753006,
+    "ridge": 3.0886923332518568,
+    "statistical": 3.0713064978178948
+  },
+  "bounded_beats_statistical_slices": 33,
+  "ridge_beats_statistical_slices": 33,
+  "median_bounded_anchor_overlap": 0.5145772439095846
+}

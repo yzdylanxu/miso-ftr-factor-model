@@ -1,0 +1,528 @@
+{
+ "mode": "final",
+ "months": [
+  "2021-01",
+  "2025-12"
+ ],
+ "runtime_minutes": 1.7419981479644775,
+ "spec": "agents/experiments/E2-network-factor-model/spec.md",
+ "headline": "2025 only: omitted-recent minus listed 0.2636, NW t 2.00.",
+ "plain_words": {
+  "what_it_is": "A characteristics-based (BARRA-style) factor model of MISO FTR target profits. Each path has ex-ante loadings on three constraint groups (listed on the previous auction list, recently binding but omitted, older and omitted), each in $/MWh of trailing average payment. Monthly cross-sectional regressions give factor returns; the question is whether the \"recently binding but omitted\" factor earns more than the \"listed\" factor.",
+  "units": "Loadings, profits, alphas and sorted-portfolio returns are in $/MWh over class hours. Factor returns and premia are $/MWh of profit per $/MWh of loading (dimensionless). DA sign convention: a binding constraint has negative mu and negative payment S, so a positive loading means trailing congestion income for the path.",
+  "target_profit_not_cash": "All profits are contractual congestion target minus auction price, not cash settlement, fees or collateral.",
+  "scope": "See findings.primary.holdout_2025_only for the locked test. Development thresholds remain on 2021-24. Secondary tables have mixed periods."
+ },
+ "glossary": {
+  "FTR": "financial transmission right: pays the day-ahead (DA) congestion price difference sink minus source over the delivery hours",
+  "target profit G": "contractual congestion target minus the auction clearing price, per MWh of class hours (profit_per_mwh); not cash profit, not net of fees or collateral. Dollars per MWh. Winsorized at the 1st/99th percentile of each month and class cross-section (the thresholds use that month's realized values; predictions never use them)",
+  "p": "auction clearing price of the path divided by the class hours of month m ($/MWh)",
+  "loading x_g": "path exposure to constraint group g, known before the auction: sum over constraints k in g of (shift-factor difference e_ik) x (lamH_k), per MWh ($/MWh). It is a trailing average payment (a window mean of realized payments), not a forecast or an expectation",
+  "lamH_k": "trailing average DA payment of constraint k per class hour over the window m-13..m-2, times the class hours of m; uses no auction information",
+  "LISTED": "window constraints whose branch family appears on the previous month (m-1) published auction binding list (any tier), or whose ID is a Tier-1 ID of that list. Matching is at the branch-family level: one matched contingency lists every constraint on the same branch, so the listed group can be larger than the auction's own list (the ID-level variant D7 removes the expansion)",
+  "OMIT-RECENT": "not listed, but binding in at least one class hour in m-4..m-2: recently binding constraints the previous auction omitted",
+  "OMIT-OLD": "not listed, in the window, not binding in m-4..m-2",
+  "f_g,t (factor return)": "slope on loading g in the month-t cross-sectional MW-weighted regression of path profit G on the loadings, controlling for price. Units: $/MWh of profit per $/MWh of loading (dimensionless). It equals the return of a factor-mimicking portfolio with unit exposure to g and zero exposure to the other loadings, price and the intercept (weights built and checked in E_factor_portfolios.csv); no capacity, clearing-cost, fee or collateral treatment is applied, so it is a regression slope, not a tradable return. A value of 0.1 means that a path with 1 $/MWh more trailing payment from group g earned 0.1 $/MWh more profit, other loadings held fixed",
+  "premium": "time-series mean of f_g,t over the 48 months, with a Newey-West (Bartlett, 3 lags) t statistic. Sharpe = mean / monthly standard deviation x sqrt(12), a risk-scaled summary of a regression slope, not a tradable Sharpe ratio",
+  "MKT / intercept": "the frozen spec has no separate market regressor: the monthly intercept of each cross-sectional regression is the market-level profit of a zero-loading, zero-price path, and a separate MKT column would be collinear with it. The intercept premium is reported in premia_controls.csv",
+  "d_t": "f_R,t - f_L,t averaged over the two classes: the primary contrast (positive means omitted-recent exposure earned more than listed exposure)",
+  "M0 / M1 / T / J / M2": "M0: G on price. M1: plus the three network loadings (primary). T: price plus the time-split trailing MCC differences (no network, no auction). J: M1 plus the two time-split regressors. M2 (diagnostic D6): M1 with LISTED split into LISTED-RECENT and LISTED-OLD",
+  "x_RECENT / x_OLD": "path average class MCC difference (sink minus source, $/MWh) over m-4..m-2 / m-13..m-5, from nodal prices only (pure history)",
+  "cross-fit / endpoint bucket": "each endpoint node is assigned to one of 6 buckets (pricing.fold); for each of the 15 bucket pairs, fit on paths whose endpoints touch neither bucket and predict the held-out paths of that pair, so a path never helps price itself",
+  "alpha (A)": "mean held-out residual of a path over its months, in $/MWh of profit. It is a cross-fitted residual of a retrospective cross-sectional model, not a time-series intercept",
+  "out-of-sample R2 (B)": "MW-weighted 1 - SSE(model) / SSE(constant). The constant in the headline columns is the expanding mean of past monthly average profit through t-2 (no future information). Negative means the model forecasts worse than that historical average. The \"oracle\" columns use the pooled 2022-24 sample mean and are shown only for comparison",
+  "sorted portfolio": "each month and class, quintiles of the network's extra predicted profit (M1 minus M0 prediction); the MW-weighted mean G of the top quintile minus the bottom quintile ($/MWh), using coefficients estimated through t-2",
+  "BH": "Benjamini-Hochberg false discovery adjustment (q-values)",
+  "listed-now": "listed by the auction of month m itself; published after clearing, so NOT ex ante (diagnostic only, never in a headline)"
+ },
+ "software_checks": {
+  "sum_x_equals_trailing_payoff_max_abs_error": 4.796163466380676e-14,
+  "tolerance": 1e-09,
+  "G_and_price_identical_within_path": "asserted in every case",
+  "rank_deficient_designs": 0,
+  "lock_check": "--final run: FINAL_HOLDOUT=1, 2025 read only because --final was given",
+  "holdout_locked_run": false,
+  "kept_mw_share_mean": 0.9618100008804371,
+  "kept_mw_share_min": 0.9404669513076113,
+  "winsorized_values_primary": {
+   "n": 2081695,
+   "n_wins_G": 41737,
+   "n_wins_p": 41712,
+   "n_wins_x_LISTED": 41734,
+   "n_wins_x_OMITREC": 41745,
+   "n_wins_x_OMITOLD": 41740,
+   "n_wins_x_RECENT": 41732,
+   "n_wins_x_OLD": 41749
+  },
+  "mean_corr_sum_x_with_window_mean_mcc": 0.9996551452962097
+ },
+ "findings": {
+  "primary": {
+   "statistic": "d_t = f_R,t - f_L,t from M1, averaged over Peak and Off-peak within a month; mean over 48 months, Newey-West(3) t",
+   "mean_d": 0.09546137647033653,
+   "hac_t": 1.0901436156223725,
+   "share_months_positive": 0.625,
+   "months": 48,
+   "half_2021_22": {
+    "mean": 0.18917184862322003,
+    "hac_t": 1.6610913512349164,
+    "p": 0.11026766450184475,
+    "months": 24,
+    "share_pos": 0.6666666666666666
+   },
+   "half_2023_24": {
+    "mean": 0.0017509043174530128,
+    "hac_t": 0.014194419118475653,
+    "p": 0.9887972831270835,
+    "months": 24,
+    "share_pos": 0.5833333333333334
+   },
+   "joint_contrast": {
+    "mean": 0.06463235381119217,
+    "hac_t": 0.6568505406038803,
+    "p": 0.5144806388678833,
+    "months": 48,
+    "share_pos": 0.6458333333333334
+   },
+   "criteria": {
+    "mean_pos_and_t": false,
+    "share_pos": true,
+    "halves": false,
+    "joint": false
+   },
+   "PASS": false,
+   "table": "tables/primary_test.csv",
+   "holdout_2025_only": {
+    "mean": 0.2635526928646032,
+    "hac_t": 2.0043252752696197,
+    "p": 0.07028107376475878,
+    "months": 12,
+    "share_pos": 0.8333333333333334
+   },
+   "dev_plus_2025": {
+    "mean": 0.12907963974918985,
+    "hac_t": 1.725751537865,
+    "p": 0.08962635536878319,
+    "months": 60,
+    "share_pos": 0.6666666666666666
+   }
+  },
+  "premia": {
+   "f_L|M1|Peak": {
+    "mean": -0.13383976553491297,
+    "hac_t": -2.683412764330732,
+    "bh_q": 0.06017758759426879
+   },
+   "f_L|M1|Off-peak": {
+    "mean": -0.06800307263707005,
+    "hac_t": -1.8534778837707142,
+    "bh_q": 0.1401934291419153
+   },
+   "f_L|M1|Both (mean of classes)": {
+    "mean": -0.10092141908599153,
+    "hac_t": -2.5381575224855726,
+    "bh_q": 0.04355149688205726
+   },
+   "f_R|M1|Peak": {
+    "mean": -0.06607207021697137,
+    "hac_t": -0.970101128847969,
+    "bh_q": 0.5054432312588859
+   },
+   "f_R|M1|Off-peak": {
+    "mean": 0.05515198498566144,
+    "hac_t": 0.6859353612326042,
+    "bh_q": 0.595348504123053
+   },
+   "f_R|M1|Both (mean of classes)": {
+    "mean": -0.005460042615654963,
+    "hac_t": -0.0805104235072898,
+    "bh_q": 0.9361731603800498
+   },
+   "f_O|M1|Peak": {
+    "mean": -0.03523572906145909,
+    "hac_t": -0.2886775391612413,
+    "bh_q": 0.7740975587311301
+   },
+   "f_O|M1|Off-peak": {
+    "mean": -0.2246821642749257,
+    "hac_t": -2.2667713839721464,
+    "bh_q": 0.08414167933968376
+   },
+   "f_O|M1|Both (mean of classes)": {
+    "mean": -0.1299589466681924,
+    "hac_t": -2.154547275458561,
+    "bh_q": 0.05453115466348568
+   },
+   "h_R|T|Peak": {
+    "mean": -0.018573518375879356,
+    "hac_t": -0.7149925117027671,
+    "bh_q": 0.4781503784273767
+   },
+   "h_R|T|Off-peak": {
+    "mean": 0.022088362883140242,
+    "hac_t": 0.7340794311545726,
+    "bh_q": 0.4781503784273767
+   },
+   "h_R|T|Both (mean of classes)": {
+    "mean": 0.0017574222536304396,
+    "hac_t": 0.0657490086702833,
+    "bh_q": 0.9478565324028395
+   },
+   "h_O|T|Peak": {
+    "mean": -0.0870127576298553,
+    "hac_t": -4.477017317679921,
+    "bh_q": 0.0001922688130413107
+   },
+   "h_O|T|Off-peak": {
+    "mean": -0.08118200209451332,
+    "hac_t": -2.185204550488283,
+    "bh_q": 0.06778622725066918
+   },
+   "h_O|T|Both (mean of classes)": {
+    "mean": -0.08409737986218431,
+    "hac_t": -3.359221025571718,
+    "bh_q": 0.0031161025264957918
+   }
+  },
+  "mean_weighted_cross_section_R2": {
+   "J": 0.14544327738820856,
+   "M0": 0.09431831258257868,
+   "M1": 0.12891509092623613,
+   "T": 0.12299499242868266
+  },
+  "A_alpha": {
+   "group": "Both",
+   "paths": 10022.0,
+   "mean_abs_alpha_M0": 0.2611046914618,
+   "share_abs_t_gt2_M0": 0.18130113749750548,
+   "share_BH10_M0": 0.09109958092197167,
+   "n_t_undefined_M0": 0.0,
+   "mean_abs_alpha_M1": 0.27298542841301876,
+   "share_abs_t_gt2_M1": 0.1903811614448214,
+   "share_BH10_M1": 0.10047894631810018,
+   "n_t_undefined_M1": 0.0,
+   "mean_abs_alpha_T": 0.27490153113133486,
+   "share_abs_t_gt2_T": 0.19537018559169828,
+   "share_BH10_T": 0.10556775094791458,
+   "n_t_undefined_T": 0.0,
+   "change_M1_vs_M0": 0.04550181340941917,
+   "change_T_vs_M0": 0.0528402595613775,
+   "pass_M1_falls_10pct": false,
+   "table": "tables/A_alpha_summary.csv"
+  },
+  "A_alpha_exante_sample": {
+   "group": "Both",
+   "paths": 4823.0,
+   "mean_abs_alpha_M0": 0.25667091116348684,
+   "share_abs_t_gt2_M0": 0.21273066556085424,
+   "share_BH10_M0": 0.10615799295044578,
+   "n_t_undefined_M0": 0.0,
+   "mean_abs_alpha_M1": 0.2608701099815238,
+   "share_abs_t_gt2_M1": 0.21853618080033174,
+   "share_BH10_M1": 0.09786439975119221,
+   "n_t_undefined_M1": 0.0,
+   "mean_abs_alpha_T": 0.2672322007704418,
+   "share_abs_t_gt2_T": 0.23076923076923078,
+   "share_BH10_T": 0.11984242172921418,
+   "n_t_undefined_T": 0.0,
+   "change_M1_vs_M0": 0.016360244326098616,
+   "change_T_vs_M0": 0.04114720113424908,
+   "pass_M1_falls_10pct": false,
+   "table": "tables/A_alpha_summary_exante_sample.csv"
+  },
+  "B_oos": {
+   "R2_vs_expanding_mean_winsorizedG": {
+    "M0": -0.014581044372720342,
+    "M1": -0.016646889614187588,
+    "T": -0.011324496075605817
+   },
+   "R2_vs_expanding_mean_rawG": {
+    "M0": -0.01074402266684138,
+    "M1": -0.010588720385091177,
+    "T": -0.007170047916257083
+   },
+   "R2_vs_pooled_sample_mean_oracle_winsorizedG": {
+    "M0": -0.015028936637328183,
+    "M1": -0.01709569385729992,
+    "T": -0.011770950719434348
+   },
+   "monthly_SSE_gain": {
+    "gain_M1_vs_M0": {
+     "mean": 0.0005049717881711838,
+     "hac_t": 0.13867883308246098,
+     "p": 0.8902964433133214,
+     "months": 48,
+     "share_pos": 0.5416666666666666
+    },
+    "gain_T_vs_M0": {
+     "mean": 0.005629997907573219,
+     "hac_t": 1.0263379808810105,
+     "p": 0.3099857037883826,
+     "months": 48,
+     "share_pos": 0.5208333333333334
+    }
+   },
+   "sorted_top_minus_bottom": {
+    "sample": "all OOS months",
+    "mean": 0.12432469287567727,
+    "hac_t": 1.348399706128836,
+    "p": 0.18399217964268516,
+    "months": 48,
+    "share_pos": 0.6041666666666666
+   },
+   "sorted_halves": [
+    {
+     "sample": "half 1 (2022-01..2023-12)",
+     "mean": 0.044332585012547436,
+     "hac_t": 0.30858502666444837,
+     "p": 0.7604149192286133,
+     "months": 24,
+     "share_pos": 0.5833333333333334
+    },
+    {
+     "sample": "half 2 (2024-01..2025-12)",
+     "mean": 0.20431680073880706,
+     "hac_t": 1.8570740212413088,
+     "p": 0.07615319927551452,
+     "months": 24,
+     "share_pos": 0.625
+    }
+   ],
+   "table": "tables/B_oos_r2.csv, tables/B_sort_summary.csv"
+  },
+  "C_catch_up": {
+   "sample": "Both",
+   "n_constraint_cases": 40415,
+   "share_lamH_mass_listed_now": 0.2687394689062922,
+   "share_exposure_dollars_listed_now": 0.25757880285155677,
+   "share_ids_listed_now": 0.14239762464431524,
+   "table": "tables/C_catch_up.csv"
+  },
+  "D6_listed_recent_vs_omitted_recent": {
+   "Peak": {
+    "mean": 0.10072746516170843,
+    "hac_t": 1.0655845967879032,
+    "share_pos": 0.5416666666666666
+   },
+   "Off-peak": {
+    "mean": 0.11034707853466927,
+    "hac_t": 1.135270787100438,
+    "share_pos": 0.6041666666666666
+   },
+   "Both": {
+    "mean": 0.10553727184818883,
+    "hac_t": 1.2273831492832357,
+    "share_pos": 0.6458333333333334
+   }
+  },
+  "J_collinearity": {
+   "f_L": {
+    "mean_R2_on_other_four": 0.949403502018528,
+    "min": 0.8542323046758894,
+    "max": 0.98659644582165,
+    "mean_VIF": 25.116902529143136
+   },
+   "f_R": {
+    "mean_R2_on_other_four": 0.8620356672880902,
+    "min": 0.706528867743116,
+    "max": 0.971575937732954,
+    "mean_VIF": 8.753709434482817
+   },
+   "f_O": {
+    "mean_R2_on_other_four": 0.8238307216980837,
+    "min": 0.5981381009662122,
+    "max": 0.9614400715622261,
+    "mean_VIF": 6.764067768853292
+   },
+   "h_R": {
+    "mean_R2_on_other_four": 0.8533675770440565,
+    "min": 0.5725259987013451,
+    "max": 0.9591986364427414,
+    "mean_VIF": 8.798074435108477
+   },
+   "h_O": {
+    "mean_R2_on_other_four": 0.9648761444493882,
+    "min": 0.9096777214848281,
+    "max": 0.9911921778668465,
+    "mean_VIF": 33.56838724620744
+   }
+  },
+  "factor_portfolios": {
+   "f_L": {
+    "mean_slope_both": -0.10092141908599146,
+    "mean_gross_weight": 0.7285671417606914,
+    "median_gross_weight": 0.6999227906688452,
+    "mean_long_share_of_gross": 0.49999999999999967,
+    "mean_top1pct_paths_share_of_gross": 0.2584171645691868,
+    "mean_return_per_unit_gross": -0.15707267339253994,
+    "hac_t_per_unit_gross": -2.8762499368320924,
+    "share_pos": 0.3333333333333333
+   },
+   "f_R": {
+    "mean_slope_both": -0.005460042615654965,
+    "mean_gross_weight": 1.2124730894638527,
+    "median_gross_weight": 1.2362022024035473,
+    "mean_long_share_of_gross": 0.49999999999999967,
+    "mean_top1pct_paths_share_of_gross": 0.26018437046985954,
+    "mean_return_per_unit_gross": 0.03326186647151633,
+    "hac_t_per_unit_gross": 0.5492953706141074,
+    "share_pos": 0.4583333333333333
+   },
+   "f_O": {
+    "mean_slope_both": -0.12995894666819233,
+    "mean_gross_weight": 1.4038328750082898,
+    "median_gross_weight": 1.2824411123960773,
+    "mean_long_share_of_gross": 0.4999999999999997,
+    "mean_top1pct_paths_share_of_gross": 0.2578545089715213,
+    "mean_return_per_unit_gross": -0.10463395290054692,
+    "hac_t_per_unit_gross": -1.7842638996035334,
+    "share_pos": 0.3125
+   }
+  },
+  "premia_controls": {
+   "a (intercept = market level)|Peak": {
+    "mean": 0.11672730990246394,
+    "hac_t": 7.3455470378940655
+   },
+   "a (intercept = market level)|Off-peak": {
+    "mean": 0.10961581076893706,
+    "hac_t": 8.052321143250492
+   },
+   "a (intercept = market level)|Both (mean of classes)": {
+    "mean": 0.1131715603357005,
+    "hac_t": 8.031083603023815
+   },
+   "c (price slope)|Peak": {
+    "mean": -0.013605871798030099,
+    "hac_t": -0.19831515785375192
+   },
+   "c (price slope)|Off-peak": {
+    "mean": -0.03047797749171597,
+    "hac_t": -0.45636846137156145
+   },
+   "c (price slope)|Both (mean of classes)": {
+    "mean": -0.022041924644873014,
+    "hac_t": -0.3341359790435932
+   }
+  },
+  "stale_list_caveat": {
+   "mean_share_window_lamH_with_no_name_at_m7": 0.0870743810959851
+  },
+  "D_variants": {
+   "primary (MW weights)|Peak": {
+    "d": 0.06776769531794158,
+    "t_d": 0.7141166889699891
+   },
+   "primary (MW weights)|Off-peak": {
+    "d": 0.1231550576227315,
+    "t_d": 1.2916548185586465
+   },
+   "primary (MW weights)|Both": {
+    "d": 0.09546137647033653,
+    "t_d": 1.0901436156223725
+   },
+   "D2 equal weights|Peak": {
+    "d": 0.0055410310045690345,
+    "t_d": 0.044870317299219184
+   },
+   "D2 equal weights|Off-peak": {
+    "d": 0.08047396444030902,
+    "t_d": 0.793329281142022
+   },
+   "D2 equal weights|Both": {
+    "d": 0.04300749772243903,
+    "t_d": 0.4038110704267403
+   },
+   "D3 stale m-7 list|Peak": {
+    "d": 0.04935424231684095,
+    "t_d": 0.5489961167179962
+   },
+   "D3 stale m-7 list|Off-peak": {
+    "d": 0.09613696858735252,
+    "t_d": 0.7702799364866917
+   },
+   "D3 stale m-7 list|Both": {
+    "d": 0.07274560545209674,
+    "t_d": 0.7240323020077516
+   },
+   "primary on the D3 months (m>=2021-07)|Peak": {
+    "d": 0.06393640719932503,
+    "t_d": 0.651525066675986
+   },
+   "primary on the D3 months (m>=2021-07)|Off-peak": {
+    "d": 0.1659436510022314,
+    "t_d": 1.6477260803305167
+   },
+   "primary on the D3 months (m>=2021-07)|Both": {
+    "d": 0.11494002910077823,
+    "t_d": 1.229924457051866
+   },
+   "D4 listed-now groups (NOT ex ante)|Peak": {
+    "d": -0.004400948719855961,
+    "t_d": -0.04824395376287958
+   },
+   "D4 listed-now groups (NOT ex ante)|Off-peak": {
+    "d": 0.1176012724478017,
+    "t_d": 1.0930050450263824
+   },
+   "D4 listed-now groups (NOT ex ante)|Both": {
+    "d": 0.056600161863972875,
+    "t_d": 0.5976359713883188
+   },
+   "D7 ID-level list (no family expansion)|Peak": {
+    "d": 0.11000511325014507,
+    "t_d": 1.1903953287016373
+   },
+   "D7 ID-level list (no family expansion)|Off-peak": {
+    "d": 0.0674834707691256,
+    "t_d": 0.7202684657943944
+   },
+   "D7 ID-level list (no family expansion)|Both": {
+    "d": 0.08874429200963534,
+    "t_d": 1.0177015497893713
+   }
+  }
+ },
+ "tables": {
+  "primary": [
+   "tables/primary_test.csv",
+   "tables/primary_d_monthly.csv"
+  ],
+  "premia": [
+   "tables/premia.csv",
+   "tables/cross_section_r2.csv",
+   "tables/slopes_monthly_all.csv"
+  ],
+  "A": [
+   "tables/A_alpha_summary.csv",
+   "tables/A_alpha_summary_exante_sample.csv"
+  ],
+  "B": [
+   "tables/B_oos_r2.csv",
+   "tables/B_sort_summary.csv",
+   "tables/B_sorted_monthly.csv",
+   "tables/B_quintile_means.csv",
+   "tables/B_monthly_sse_gain.csv"
+  ],
+  "C": [
+   "tables/C_top15_omit_recent.csv",
+   "tables/C_catch_up.csv",
+   "tables/C_group_mass.csv"
+  ],
+  "D": [
+   "tables/D6_listed_split_recent.csv",
+   "tables/J_collinearity.csv",
+   "tables/E_factor_portfolios.csv",
+   "tables/premia_controls.csv",
+   "tables/D1_loading_correlations.csv",
+   "tables/D1_loading_shares.csv",
+   "tables/D_variants_and_class_split.csv"
+  ]
+ },
+ "figures": {
+  "F1_premia.png": "figures/F1_premia.png",
+  "F2_d_monthly.png": "figures/F2_d_monthly.png",
+  "F3_sorted_cumulative.png": "figures/F3_sorted_cumulative.png",
+  "F4_example_path_2024-06_peak.png": "figures/F4_example_path_2024-06_peak.png"
+ }
+}

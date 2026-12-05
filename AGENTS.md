@@ -8,3 +8,9 @@
 - Use contractual congestion targets and target profit. Cash funding, fees, collateral, positions, and executable performance require different data. Realized DA-price reconstruction and contemporaneous auction-node reconstruction do not establish forecasting or risk pricing.
 - Freeze chronological information cutoffs and final holdouts in configuration. Resolve report coverage, constraint identity/sign conventions, and calendar rules before scaling up or estimating asset-pricing regressions.
 - For the poster schedule, use the monthly pandas/sparse workflow in the README. The user authorized provisional duplicate summation, deferral of full identity cleanup, and exploratory rolling estimation. Retain the April daily supplement and distinguish retrospective factor payoffs from pricing evidence.
+
+## Final research snapshot, 2026-12-05
+
+- Read report/WALKTHROUGH.md and poster/README.md for the reconciled samples. The December 4 agent report describes development only.
+- Keep E1/E2 development tables separate from their final/ folders. The authorized 2025 evaluation is complete. Reproducing it does not create a new holdout. Preserve the default lock and do not tune against its results.
+- Rebuild poster assets using scripts/build_poster.py. Do not manually replace data labels or mix the price-controlled E2 test with the MW-market time-series tests.
