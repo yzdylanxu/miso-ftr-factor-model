@@ -1,0 +1,231 @@
+% 24 x 36 inch portrait poster. Compile with pdflatex (e.g. on Overleaf); figures are in figures/.
+% Figures: make_poster_figures.py. Every number is from agents/experiments/E1v2-linked-auction/tables/ (see footer).
+\documentclass{article}
+\usepackage[paperwidth=24in,paperheight=36in,margin=0.7in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{mapblue}{HTML}{257DE0}
+\definecolor{surprise}{HTML}{F47230}
+\definecolor{ink}{HTML}{191919}
+\definecolor{soft}{HTML}{F3F6FA}
+\definecolor{warm}{HTML}{FFF3EC}
+
+\newcommand{\lamA}{\lambda^{A}}
+\newtcolorbox{panel}[1]{enhanced, colback=white, colframe=navy, boxrule=2pt, arc=6pt,
+  left=14pt, right=14pt, top=10pt, bottom=12pt,
+  title={\fontsize{38}{44}\selectfont\bfseries #1}, coltitle=white, colbacktitle=navy,
+  toptitle=8pt, bottomtitle=8pt}
+\newtcolorbox{keybox}[1][soft]{enhanced, colback=#1, colframe=#1, arc=4pt,
+  left=12pt, right=12pt, top=8pt, bottom=8pt}
+\setlist{leftmargin=1.1em, itemsep=0.25em, topsep=0.25em, parsep=0pt}
+\newcommand{\figcap}[1]{\par{\fontsize{19}{23}\selectfont\color{black!70}#1\par}}
+\newcommand{\sub}[1]{\par\smallskip{\fontsize{27}{32}\selectfont\bfseries\color{navy}#1}\par}
+
+\begin{document}
+\color{ink}\fontsize{22}{27.5}\selectfont
+
+%=============================== HEADER ===============================
+\begin{tcolorbox}[enhanced, colback=navy, colframe=navy, arc=0pt, left=24pt, right=24pt, top=22pt, bottom=22pt]
+\color{white}\centering
+{\fontsize{64}{74}\selectfont\bfseries Where Do FTR Buyers' Profits Come From?\par}
+\vspace{0.25em}
+{\fontsize{38}{46}\selectfont A constraint-level accounting of MISO monthly FTRs from public data, 2021--2024\par}
+\vspace{0.5em}
+{\fontsize{30}{36}\selectfont Shuchen He \quad$\cdot$\quad Massachusetts Institute of Technology\par}
+\end{tcolorbox}
+
+\vspace{0.35in}
+
+%=============================== COLUMN 1 ===============================
+\begin{minipage}[t]{7.25in}
+
+\begin{panel}{A.\ Motivation and problem}
+A monthly financial transmission right (FTR) obligation pays its holder, for every hour of the month, the
+day-ahead (DA) congestion price at its sink minus the price at its source. Buyers pay for it in an auction held
+before the month starts.
+
+In MISO, buyers of prompt monthly obligations earned \textbf{\$199.6M} over 2021--2024 (DA payoff minus auction
+price, 96 peak and off-peak class-months). Monitors have reported this profit for years, but not \emph{where on
+the grid} it comes from. A path is a bundle of bets on many constraints, each priced by both the auction and DA.
+Taking that bundle apart tells us what risk buyers are being paid for.
+
+\begin{keybox}[warm]
+\textbf{Problem statement.} Split FTR buyer profit by transmission constraint using public data only, and show
+that the split can be trusted.
+\end{keybox}
+
+Two things stand in the way. Public data contain \textbf{no shift factors}, so we do not know how strongly each
+node is exposed to each constraint. And the auction and DA \textbf{name constraints differently}, so we do not know
+which auction constraint is which DA constraint.
+
+\sub{Data (all public, MISO)}
+\begin{itemize}
+\item Hourly DA nodal congestion prices and binding constraints with shadow prices.
+\item Monthly auction results: awards, nodal prices, binding constraints with marginal cost and contingency
+code.
+\end{itemize}
+\end{panel}
+
+\vspace{0.3in}
+
+\begin{panel}{B.\ Model and formulation}
+\sub{Step 1: estimate the network map $B$ from DA prices}
+In a DC-OPF market, a node's congestion price is a shift-factor-weighted sum of the binding constraints'
+shadow prices. We run that relation backwards. For each delivery month $m$ we regress every node's
+hub-relative congestion price on the constraint shadow prices $\mu_{k,h}$, over all hours $h$ of the twelve
+months $m-13,\dots,m-2$:
+\[
+\mathrm{MCC}_{n,h}-\mathrm{MCC}_{\mathrm{hub},h}=\sum_k B_{kn}\,\mu_{k,h}+\varepsilon_{n,h},
+\qquad\text{ridge penalty }\lambda=10^{4}.
+\]
+The window ends two months before delivery, so the map uses only data available at auction time. $B_{kn}$ is an
+\emph{effective shift factor}. A path $i$ from source to sink has exposure
+$e_{ik}=B_{k,\text{sink}}-B_{k,\text{source}}$ to constraint $k$.
+
+\sub{Step 2: link auction constraints to DA constraints}
+The auction names a constraint by device and a contingency \emph{code} (\texttt{MEC34112}); DA uses a numeric ID
+and plain-text contingency. Many auction rows also print the DA ID in the device name
+(\texttt{334112:RAUN-FT\_CAL FLO \dots}). Those rows speak \emph{both} languages, so we use them as a Rosetta
+stone: they teach us a dictionary from auction code to DA contingency (\textbf{916 codes, median purity 1.00}),
+which then links rows that give only a line and a code. The dictionary uses only auctions up to month $m$.
+\begin{center}\includegraphics[width=\linewidth]{figures/fig_links.pdf}\end{center}
+\figcap{Linking result. \textbf{86\%} of auction marginal cost is linked to DA constraints. The dictionary's share grows
+from 4\% to 15\% as it learns more codes.}
+\end{panel}
+
+\end{minipage}%
+\hfill
+%=============================== COLUMN 2 ===============================
+\begin{minipage}[t]{7.25in}
+
+\begin{panel}{B.\ Model (cont.): the profit identity}
+\sub{Step 3: split each path's profit by constraint}
+\[
+\underbrace{Y_i-P_i}_{\text{profit, \$/MW}}
+=\sum_k e_{ik}\,\big(\underbrace{S_k}_{\text{DA}}-\underbrace{\lamA_k}_{\text{auction}}\big)+M_i
+\]
+$S_k$ is constraint $k$'s summed DA shadow price for the month and $\lamA_k$ its auction price (zero if the auction
+did not bind it). $M_i$ is the part the map cannot reach: DA payoff on constraints with no history, minus auction
+charge we could not link.
+
+We sort constraints using only what is known before the auction:
+\begin{itemize}
+\item \textbf{Listed (L)} or \textbf{not listed (U)} by the month-$m$ auction;
+\item how often each bound in the past year: \textbf{persistent} (8+ months), \textbf{regular} (4--7) or
+\textbf{sporadic} (1--3);
+\item \textbf{new}: no history in the past year, either a new contingency on a known line or a device never
+seen before.
+\end{itemize}
+\end{panel}
+
+\vspace{0.3in}
+
+\begin{panel}{C.\ How good is the map?}
+An exact identity proves nothing on its own, since it holds for any map. So we test $B$ on a market it never
+saw: \textbf{the auction}. Each month we hide one fifth of the nodes, infer the auction's constraint prices from
+the other four fifths and their $B$ columns, and predict the hidden nodes' auction prices. A map that only fits
+noise cannot do this.
+\begin{center}\includegraphics[width=\linewidth]{figures/fig_heldout.pdf}\end{center}
+\figcap{June 2022, peak, 2{,}210 nodes. Each dot is a node predicted while it was held out. Shuffling the map's node
+columns within each utility area destroys the fit.}
+
+\begin{center}\includegraphics[width=0.9\linewidth]{figures/fig_r2.pdf}\end{center}
+\figcap{Mean over 96 class-months. ``Utility areas'' holds out whole areas, so neighbours cannot help.}
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Held-out test & $R^2$ & MAE (\$/MWh) & typical size \\
+\midrule
+Nodes & 0.973 & 0.44 & 6.24 \\
+Utility areas & 0.884 & 0.92 & 6.24 \\
+Awarded paths & 0.704 & 0.60 & 0.97 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{It also balances the books}
+\begin{itemize}
+\item The map and the links reproduce \textbf{95.4\%} of what buyers paid in the auction (\$511.9M of \$536.4M).
+\item They reproduce \textbf{80.7\%} of what DA paid (\$594.1M of \$736.0M). The DA shortfall is exactly where the
+story is (panel D).
+\item \textbf{Robust to the ridge penalty.} From $\lambda=10^2$ to $10^5$ the held-out node $R^2$ stays in
+0.972--0.977 and the attributed auction charge in 94--97\%.
+\end{itemize}
+\end{panel}
+
+\end{minipage}%
+\hfill
+%=============================== COLUMN 3 ===============================
+\begin{minipage}[t]{7.25in}
+
+\begin{panel}{D.\ Where the \$199.6M comes from}
+\begin{center}\includegraphics[width=\linewidth]{figures/fig_dollars.pdf}\end{center}
+
+\textbf{The grid the auction knows is priced.} Listed constraints lose \$153M and unlisted ones gain \$196M,
+but this split sorts on the auction's own forecast: not listing a constraint means pricing it at zero. Pooled
+within the same history bucket, constraints seen in the past year net only \textbf{+\$42.7M} ($t=1.2$, positive in
+56\% of months). The auction is right about the total and too sure about \emph{which} lines will bind:
+constraints it priced that bound under 4 hours in the past year paid back 10 cents per auction dollar.
+
+\textbf{The money is in network surprises.} New constraints plus what the map misses earn \textbf{+\$157.0M},
+79\% of all profit, positive in \textbf{88\% of months}.
+\begin{center}\includegraphics[width=\linewidth]{figures/fig_cumulative.pdf}\end{center}
+
+\sub{What is inside the missed DA payoff?}
+Refitting $B$ on the delivery month itself (after the fact, for attribution) splits the \$141.9M:
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Source & \$M & $t$ \\
+\midrule
+Devices with no history in the past year & +75.7 & 7.5 \\
+New constraint IDs (listed / new contingency) & +28.0 / +12.3 & 5.6 / 1.7 \\
+Shift-factor change on seen constraints & +24.0 & 1.5 \\
+Remainder & +2.0 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Devices with no history pay buyers \textbf{\$18--20M in every year} (positive in 98\% of months).
+\end{panel}
+
+\vspace{0.3in}
+
+\begin{panel}{E.\ Discussion and conclusions}
+\textbf{Buyers are paid for network change.} The auction clears on one network model for the month, while DA
+re-solves every hour on that hour's grid, with its outages, new equipment and contingencies. No history-based
+model can see these changes, and the gain is too persistent to be luck. This matches practitioner accounts that auction--DA network differences drive FTR payoffs
+(Harvey 2018) and SPP's finding that about 95\% of DA outages are not in its auction model (SPP MMU 2022).
+\begin{itemize}
+\item \textbf{For trading desks:} history alone gives little edge. The return pays for carrying network risk;
+watch outage schedules and new contingencies.
+\item \textbf{For a factor model:} the priced factor is a \emph{network-surprise} factor, not exposure to familiar
+constraints.
+\item \textbf{For the ISO:} closer auction--DA network fidelity would shrink a transfer of roughly \$40M a year.
+\item \textbf{Method:} a ridge map from public prices plus code-dictionary linking is good enough to do
+constraint-level FTR accounting. Anyone can rebuild it.
+\end{itemize}
+\end{panel}
+
+{\fontsize{15}{18}\selectfont\color{black!60}
+\textbf{References.} S.~Harvey, MISO FTR funding analyses (2008) and auction-vs-DA network modelling (2018);
+SPP Market Monitoring Unit (2022); PJM Market Monitoring Unit (2012); Birge, Horta\c{c}su and Pavlin, \emph{Operations
+Research} (2017). \textbf{Numbers:} \texttt{agents/experiments/E1v2-linked-auction/tables/}; figures from
+\texttt{report/poster/make\_poster\_figures.py}. The 2025 delivery months are not used.\par}
+
+\end{minipage}
+
+\end{document}
