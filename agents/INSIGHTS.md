@@ -187,3 +187,17 @@ This is a BARRA-style monthly cross-section of path profit on ex-ante loadings x
 - The hierarchical ridge barely changes groups (within $5M).
 
 Details: `agents/experiments/E1v2-linked-auction/notes.md`.
+
+## I18. M is mostly congestion on devices with no history (2026-12-06)
+**Seen constraints, pooled.** Each listed group pooled with its unlisted twin (same window-activity bucket) nets about zero: +$42.7M, t 1.2, 2021–24. A zero auction price is a price, so L and U should be read together.
+
+**Oracle-B attribution of the payoff residual (+$141.9M).** B is refit on the delivery month itself, cross-fitted across odd and even days:
+- **Constraint IDs with no 12-month history:** +$89M (N-dev +63, about $16M every year, t 6.7).
+- **Within-month episodes and estimation error:** +$53M.
+- **Seen constraints:** −$0.0M.
+
+**Ridge λ.** A 100× lower λ moves the payoff residual by $16M or less, so window shrinkage is not what M is. The base λ (1e4) is near the best path payoff fit.
+
+**Story.** What history shows is priced about right. The money is in network events the past 12 months do not contain.
+
+Details: `agents/experiments/E1v2-linked-auction/notes.md` §8.

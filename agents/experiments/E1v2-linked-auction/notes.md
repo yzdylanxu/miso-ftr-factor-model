@@ -238,3 +238,59 @@ The penalties are a choice, not tuned.
 So the high fit needs the within-area geography that B estimates from DA data.
 
 Report figures come from `report/make_figures_e1.py`, which reads only the saved tables in this folder.
+
+## 8. Where M comes from: oracle-B attribution and ridge-λ sweep (follow-up, 2026-12-06)
+Script `m_oracle.py`, log `logs/m_oracle.log`, 2021–24 only (lock verified). Tables:
+- `tables/M_oracle_summary.csv`, by λ
+- `tables/M_oracle_groups_by_lambda.csv`
+- `tables/M_oracle_base_tstats.csv`
+- `tables/M_oracle_base_by_year.csv`
+- the three `*_monthly.csv` files
+
+**Method.** For each delivery month, an "oracle" B is fitted by the same ridge on the month's own DA hours. This is attribution only, not a forecast. Per path, exactly:
+
+payoff residual = (Y − Ymcc) + (Ymcc − e^O·S) + Σ_g Σ_{k∈g} (e^O − e^W)_k S_k
+
+- Y − Ymcc is the data gap. It is 0: the award target equals the DA MCC difference.
+- Ymcc − e^O·S is the oracle residual.
+- The last term is the exposure change by group g.
+- e^W = 0 for constraints with no window row, so the N-dev term is the full congestion the oracle assigns to devices with no window history.
+
+The in-month oracle fits about 400 constraints on 720 hours, so it is an in-sample fit (payoff R² 1.000). A **cross-fitted** oracle avoids this: B is fitted on even days and applied to odd-day S, and the reverse. It is the headline.
+
+**Base λ = 1e4, $M 2021–24:**
+
+| Piece of the payoff residual (+141.9) | Cross-fitted | NW t | Months > 0 | In-sample oracle |
+|---|---:|---:|---:|---:|
+| N-dev: constraint IDs on lines with no window history | **+63.2** | 6.67 | 92% | +75.7 |
+| L-new: new IDs listed by the auction, beyond line-row exposure | +20.6 | 3.79 | 69% | +28.0 |
+| N-fam: new IDs on known lines, beyond line-row exposure | +5.6 | 0.81 | 54% | +12.3 |
+| Seen constraints (L + U), exposure change window → month | **−0.0** | 0.09 | 54% | +24.0 (t 1.49) |
+| Oracle residual (within-month variation and estimation error) | +52.6 | 7.62 | 98% | +2.0 |
+
+M = payoff residual (141.9) − unattributed charge (24.5; t 1.56, not significant).
+
+By year, the cross-fitted N-dev term is 16.5 / 15.9 / 15.2 / 15.6.
+
+**λ sweep.** Values are for λ = 1e1 / 1e2 / 1e3 / 1e4 / 1e5. The same λ is used for the window and oracle B.
+
+| | 1e1 | 1e2 | 1e3 | 1e4 | 1e5 |
+|---|---:|---:|---:|---:|---:|
+| Payoff residual | 141.2 | 126.1 | 128.9 | 141.9 | 157.2 |
+| M | 109.7 | 105.9 | 110.9 | 117.5 | 122.2 |
+| Charge attributed | 94% | 96% | 97% | 95% | 94% |
+| Window payoff R² (path, MW-weighted, mean) | −1.62 | 0.27 | 0.56 | 0.60 | 0.57 |
+| Profit path R² | −3.79 | −0.29 | 0.22 | 0.34 | 0.35 |
+| Nodal fit, node / area / path | 0.972 / 0.874 / 0.691 | | | 0.973 / 0.884 / 0.704 | 0.977 / 0.901 / 0.740 |
+| Cross-fitted N-dev | 73.5 | 69.2 | 66.5 | 63.2 | 59.0 |
+| Cross-fitted oracle residual | 27.3 | 36.8 | 45.6 | 52.6 | 66.1 |
+| Seen L+U groups, pooled | 34.1 | 40.9 | 43.9 | 42.7 | 44.9 |
+
+At λ = 1e2 the shift factors are shrunk 100× less, and the payoff residual falls by only $16M. Shrinkage of the window B is therefore a small part of M. Shrinkage of the one-month oracle does matter for the size of the oracle-residual bucket (27–66).
+
+**Reading.**
+- On constraints that appear in the window, a B fitted on the delivery month gives the same payoff as the window B (cross-fitted −0.0).
+- The payoff that B × S misses sits on constraint IDs without 12-month history (N-dev, L-new, N-fam): +89 cross-fitted, +116 in-sample.
+- The rest sits within the month: +53 that a half-month B cannot carry to the other half, out of sample. This includes constraints binding only on a few days, and shrinkage.
+- Together with the pooled-seen result (+$42.7M, t 1.2), the profit that is large and has a consistent sign is on devices and episodes that history does not show.
+- Caveat: the per-group split of the oracle is unstable across λ for collinear groups (N-fam moves from −5 to +13). The pooled "new" vs "seen" split is stable.
