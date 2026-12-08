@@ -1,0 +1,66 @@
+\sheet{references}
+\section*{References}
+\newcommand{\entry}[1]{\par\hangindent=1.4em\hangafter=1 #1\par}
+\entry{Baltaduonis, R., S. Bonar, J. Carnes and E. Mastrangelo (2017). \href{https://doi.org/10.21314/JEM.2017.163}{Risk and abnormal returns in markets for congestion revenue rights}. \textit{Journal of Energy Markets} 10(3), 35--57. The cost comparisons in Section 1 use Table 4 of the \href{https://ssrn.com/abstract=2946987}{April 5 working paper}.}
+
+\entry{Birge, J. R., A. Hortaçsu and J. M. Pavlin (2017). \href{https://doi.org/10.1287/opre.2017.1606}{Inverse optimization for the recovery of market structure from market outcomes: An application to the MISO electricity market}. \textit{Operations Research} 65(4), 837--855.}
+
+\entry{Hogan, W. W. (1992). \href{https://doi.org/10.1007/BF00133621}{Contract networks for electric power transmission}. \textit{Journal of Regulatory Economics} 4, 211--242.}
+
+\entry{Newey, W. K. and K. D. West (1987). \href{https://doi.org/10.2307/1913610}{A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix}. \textit{Econometrica} 55(3), 703--708.}
+
+\entry{Rockafellar, R. T. and S. Uryasev (2000). \href{https://sites.math.washington.edu/~rtr/papers/rtr179-CVaR1.pdf}{Optimization of conditional value-at-risk}. \textit{Journal of Risk} 2(3), 21--41.}
+
+\entry{Ross, S. A. (1976). \href{https://doi.org/10.1016/0022-0531(76)90046-6}{The arbitrage theory of capital asset pricing}. \textit{Journal of Economic Theory} 13(3), 341--360.}
+
+\entry{Zheng, K., H. Chen, Y. Wang and Q. Chen (2022). \href{https://doi.org/10.1016/j.energy.2021.122056}{Data-driven financial transmission right scenario generation and speculation}. \textit{Energy} 238, 122056.}
+
+\subsection*{Market data and research materials}
+Midcontinent Independent System Operator, \href{https://www.misoenergy.org/markets-and-operations/real-time--market-data/market-reports/}{Market Reports}. Representative source files from the acquisition manifest are listed below. The daily supplements fill missing observations only. Each link points to a specific archive or report.
+
+{\raggedright
+\href{https://docs.misoenergy.org/marketreports/2024_Jan-Mar_DA_LMPs.zip}{\nolinkurl{https://docs.misoenergy.org/marketreports/2024_Jan-Mar_DA_LMPs.zip}}\par
+\href{https://docs.misoenergy.org/marketreports/2024_da_bc_HIST.csv}{\nolinkurl{https://docs.misoenergy.org/marketreports/2024_da_bc_HIST.csv}}\par
+\href{https://docs.misoenergy.org/marketreports/20240601_ftr_mpma_results.zip}{\nolinkurl{https://docs.misoenergy.org/marketreports/20240601_ftr_mpma_results.zip}}\par
+\href{https://docs.misoenergy.org/marketreports/20230424_da_expost_lmp.csv}{\nolinkurl{https://docs.misoenergy.org/marketreports/20230424_da_expost_lmp.csv}}\par
+\href{https://docs.misoenergy.org/marketreports/20230425_da_expost_lmp.csv}{\nolinkurl{https://docs.misoenergy.org/marketreports/20230425_da_expost_lmp.csv}}\par}
+
+\lead{Project repository.}\repo. The manifest records coverage, sizes and SHA-256 hashes. The supplementary April manifest records the two daily inputs. The linked-auction estimates use the \href{https://github.com/yzdylanxu/miso-ftr-factor-model/tree/0cf7bef815b0122a0aaf49db779ca690a80dd590/agents/experiments/E1v2-linked-auction}{revised matching experiment} on the team’s development branch. Appendix B distinguishes those results from the earlier matching rule on the main branch.
+
+\sheet{appendixA}
+\appendix
+\section{Estimation and optimization details}
+\subsection{Matching and validation}
+We use an explicit DA ID where available. Rows containing both that ID and a contingency code supply a dictionary of outage descriptions, built from auction files through the auction being analyzed and DA names available by then. Matching on device and translated contingency is the second choice. Where only a line matches, its representative ID has the largest cumulative absolute shadow price in the training window. We use the same fallback for a new contingency on a known line. Without a credible exposure the payment stays in the residual. A line can be listed even when its individual IDs receive no assigned charge.
+
+For auction validation we rank constraints by cumulative absolute training shadow prices within each time class. At each location, the predictors are that location's estimated sensitivities to the top 200 constraints. The target is $-(\phi_n-\phi_{\rm hub})$. For each fold we regress this target on the map without intercept, with penalty equal to 1\% of the mean diagonal of the training Gram matrix. Predicted path prices are differences of held-out nodal predictions. The auction-implied regression coefficients never enter the profit identity.
+
+\subsection{Scenario construction}
+For a given class, let $d_{si}$ be the mean congestion difference across the relevant hours on historical day $s$. The historical model uses $r_{si}=d_{si}-P_i/H_{ma}$ and $\mu_i=S^{-1}\sum_s r_{si}$. The characteristic model estimates monthly class-specific cross-sectional regressions of $G$ on a constant, observed hourly downside, mean, standard deviation and current price per hour. We cap outcomes and predictors at their cross-sectional first and 99th percentiles and standardize predictors. We estimate on the full eligible class before restricting the optimization to the 400 largest paths by awarded MW.
+
+Writing $w_i$ for the predictor vector including the constant, let $\bar b_{m-2}$ average slopes and intercepts through month $m-2$. We use
+\[
+ \mu_i=w_i^\top\bar b_{m-2},\qquad
+ r_{si}=\mu_i+d_{si}-S^{-1}\sum_{u=1}^{S}d_{ui}.
+\]
+The first allocation in January 2022 uses eleven monthly coefficient estimates. A day contributes one scenario regardless of its number of covered hours. We report monthly profit using all contractual hours and evaluate daily loss with the same fractional tail rule as the LP. We divide dollar-per-hour portfolio quantities by $Q$ before averaging.
+
+\subsection{Checks on optimization}
+The six dispatch calls took 0.6--4.0 milliseconds including the first call. Three QP timing windows cover January 2021, June 2023 and December 2025. Respectively 186, 4 and 0 coefficients touch a box face. The LP timing run uses January 2022, June 2023, June 2024 and December 2025. Each month has two classes, two models and seven calls per model including both endpoints and five budgets. A capped solve has $400+1+S$ continuous variables, one equality and $S+1$ inequalities before variable bounds. Measured times include matrix construction but exclude loading historical panels.
+
+\sheet{appendixB}
+\section{Supplementary tests and evidence}
+\subsection{A separate test using the previous auction list}
+The accounting split uses the current auction list. We also test whether an earlier list identifies profitable exposures. Multiply each path sensitivity by its constraint's trailing class-average shadow price. Sum within three groups defined by the previous auction's listed families, unlisted constraints active in the last three estimation months, and other unlisted constraints. Within each class-month we regress profit on these sums, a constant and the current clearing price per hour, weighting by awarded MW and capping variables at the first and 99th percentiles.
+
+The contrast between recently omitted and listed slopes averages 0.095 in 2021--24 ($t=1.09$), failing the prespecified $t\ge2.5$ hurdle. It is 0.264 in 2025 ($t=2.00$, $p=0.070$). The contrast measures profit per dollar of historical exposure. The twelve-month estimate is imprecise, and only this experiment family reserved 2025. Applying lagged slopes in 2022--25 produces a forecast $R^2$ of $-0.0166$ versus the expanding class mean, compared with $-0.0146$ for price alone. This result limits claims about predictability even with clearing information.
+
+\subsection{Sampling and sensitivity}
+The rank search considers 1, 2, 3, 5, 8 and 10 directions. For each family the 2021--23 minimum mean absolute intercept selects three. Uncentered singular vectors are truncated before rotation. Monthly factors differ across excluded endpoint groups. No missing path return is replaced by a market return. The later period was used elsewhere during development, so its rankings are descriptive. The individual 10\% tests do not control the false discovery rate.
+
+For the portfolio placebo, random seed 1509 fixes three within-path permutations per class-month. We average outcomes over draws and classes before forming the 48 paired monthly differences. Draws do not expand the sample. The historical joint CVaR of the shuffled allocations exceeds the synchronized optimum by \$0.491/MWh on average. Part of this comparison is mechanical because the optimizer minimizes the joint criterion. Evaluation on subsequent days is the more informative check. Shuffling also destroys same-day offsets between paths. Excluding 2022, the shuffled portfolios earn an additional \$0.056/MWh ($p=0.042$) alongside higher losses. This is a risk--profit trade-off, not dominance.
+
+\subsection{Evidence by exhibit}
+\begingroup\raggedright Figure 1 uses the revised branch's \texttt{E\_benchmark.csv} and \texttt{A2\_group\_dollars\_with\_U\_split.csv}. Coverage and sensitivity use \texttt{S\_coverage.csv} and \texttt{M\_oracle\_summary.csv}, using only the historical fit columns. Table 1 combines \texttt{same\_paths.csv} with \texttt{poster/data/pricing.csv}. Figure 2 uses \texttt{poster/data/cvar-frontier.csv}, \texttt{dependence.csv} and \texttt{annual\_stress.csv}. The previous-list test uses \texttt{network\_test.csv} and \texttt{B\_oos\_r2.csv} under \texttt{poster/data}.\par\endgroup
+
+\lead{AI disclosure.}We used ChatGPT, Codex and Claude for research design, programming, numerical analysis, literature review, figures, drafting and editing.

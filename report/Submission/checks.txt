@@ -1,0 +1,15 @@
+   through          model  paths  abs_alpha     sig10
+0  2024-12         market   5496   0.371092  0.223981
+1  2024-12     physical_3   5496   0.314218  0.194687
+2  2024-12  statistical_3   5496   0.315482  0.195233
+3  2025-12         market   5496   0.325741  0.215429
+4  2025-12     physical_3   5496   0.281962  0.189047
+5  2025-12  statistical_3   5496   0.281971  0.193413
+with 2025 observations 5318
+                    realized_profit  realized_cvar  months      mean     hac_t         p  through
+portfolio                                                                                        
+equal_weight               0.096277       0.374500      36  0.000000       NaN       NaN  2024-12
+premium_theta_0.50         0.507626       3.643740      36  0.411349  1.676012  0.102648  2024-12
+equal_weight               0.093420       0.347089      48  0.000000       NaN       NaN  2025-12
+premium_theta_0.50         0.451027       3.636385      48  0.357607  1.925321  0.060252  2025-12
+observed, fitted, percent covered 536.358 735.9923701199998 511.895 594.0523701199998 95.43905376632772 80.71447398607441 gap 117.4768

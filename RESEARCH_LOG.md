@@ -196,3 +196,31 @@ Combined the physical-risk branch and the agent-factor-model development work. R
 - Replayed observed risk from the monthly and grid caches with the pinned Python environment and reran risk_checks.py and cvar_portfolio.py. The spread estimates agree with the Linux results at poster precision. The fitted minus observed spread is −$0.00255/MWh (p 0.706). Within-price spread excluding 2022 is +$0.309 (t 3.76). The difference between the negative- and positive-price spreads is imprecise (p 0.289). See poster/data/risk_spreads.csv.
 - Corrected reporting CVaR to use the same fractional boundary observation as the LP. This supersedes December 4 tail values. No budget, scenario or allocation objective changed. January 2022 uses 11 available coefficient months through November 2021. Equal-weight and θ = 0.50 realized CVaRs are $0.347 and $3.636/MWh. At θ = 1 realized profit falls from $0.495 to $0.487 versus θ = 0.75. The naive minimum-CVaR mean/SD exceeds equal weight (0.608 vs 0.571) in 2022–25 but trails it in 2024–25 (0.216 vs 0.664).
 - Generated and visually checked five PNG/SVG pairs with supporting data. Next research priority is matching sensitivity, then a genuinely fresh sample with point-in-time bids and funded settlement data.
+
+## 2026-12-06 — Combined class poster
+
+Used the teammate’s 2021–24 E1v2 accounting and validation tables and recalculated the pricing comparison through December 2024. Kept the 2022–24 risk exercise separate. No new holdout or bidding claim. The grid and statistical models have nearly identical mean absolute alphas ($0.314 and $0.315/MWh, versus $0.371 for the MW market). Of $199.6M in modeled profit, $117.5M remains unallocated. The cross-fit device estimate concerns the gross payment gap only.
+
+See poster/Final/README.md for source mapping, commands and scope, Data/checks.txt for executed checks, and Source/check.py for the dispatch LP and sample restrictions. Verified the one-slide PowerPoint using LibreOffice and compiled an unpacked copy of the Overleaf bundle using pdfLaTeX. Both PDFs measure 1728 × 2592 points. Original poster assets and the separate 2025 evaluation remain unchanged.
+
+## 2026-12-06 — Combined poster alternative
+
+Preserved all five teammate figure PDFs byte for byte in poster/Balanced/Overleaf/figures. Retained the three-node dispatch illustration, ridge formulation, bounded grid-factor discussion and pricing comparison. Omitted the separate portfolio exercise for space. The refit table uses cross-fitting. Ran python3 poster/Balanced/verify.py and checked the fresh pdfLaTeX ZIP compile and LibreOffice proof at 24 × 36 inches. The 48-month orange series is positive in 42 months and contains the accounting residual. Neither pricing nor data inputs were changed.
+
+## 2026-12-06 — Optimization poster
+
+Reflowed the balanced poster to retain five original plots, add the 2022–24 CVaR formulation and risk curve, and replace the QR and footer with the supplied MIT header logo. Used the earlier portfolio estimates without model changes. Checked the five PowerPoint chart coordinates against poster/Final/Data/portfolio.csv and verified 24 × 36 inch proofs via LibreOffice and a clean pdfLaTeX build. Rebuild the print proof from poster/Optimization/Overleaf with pdflatex -halt-on-error main.tex.
+
+## 2026-12-06 — Coverage and penalty sensitivity poster
+
+Replaced the delivery-day refit with charge and payment coverage and the ridge ranges reported on page 2 of Shuchen He’s main_contributions.pdf. The sweep tables were unavailable locally. Verified coverage with A_mismatch_split_by_year_M and A2_group_dollars_with_U_split. All five original graph PDFs are unchanged. The accounting sample still ends in 2024.
+
+Ran PYTHONPATH=. .venv/bin/python poster/Accounting/check_2025.py > poster/Accounting/checks.txt using the existing grid cache. Holding the 5,496 eligible path–class pairs fixed, 5,318 add observations in 2025. Mean absolute alpha through 2025 is 0.32574 market, 0.28196 physical, 0.28197 statistical. The 2022–25 middle-risk portfolio gain has p = 0.0603 versus 0.1026 through 2024. This is a pooled sensitivity check, not a fresh holdout. See same_paths.csv and portfolio_windows.csv. Both one-page proofs and the clean Overleaf build measured 24 × 36 inches.
+
+## 2026-12-07 — Final 15.S09 report
+
+Read the course guide, original proposal and walkthrough. Reviewed the pipeline and checked revised E1v2 code and aggregate outputs at agent-factor-model revision 0cf7bef815b0122a0aaf49db779ca690a80dd590. The ridge sensitivity in the poster is supported by the historical-fit columns of M_oracle_summary.csv. The revised 2021–24 mapping is not extended with earlier-method 2025 dollars. Kept delivery-month refit claims out.
+
+Ran six three-bus DC dispatch LPs with and without the tie. At a 50 MW A–B rating, both topologies dispatch 50 MW at each generator. A 1 MW relaxation saves $50 versus $150, verified by finite differences. Timed three rolling box fits and 112 LP calls on Apple M1 Pro. Replayed the 5,496-path comparison, then reoptimized the minimum-risk characteristic portfolio in all 96 class-months, preserving day alignment or independently permuting each path three times. Average realized CVaR rises by $0.155/MWh with permutations (paired t 3.149). After excluding 2022, both realized losses and profit rise. The two designs set their own minimum limits. This is an exploratory test of dependence, not proof of implementable gains.
+
+Commands, timing outputs, report evidence and sample definitions are in report/Submission/README.md. The existing 20 tests passed. GitHub was private at the permission check. No upload, visibility change, or course submission was made.

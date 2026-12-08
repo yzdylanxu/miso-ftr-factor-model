@@ -1,5 +1,7 @@
 # A Power System Factor Model for Financial Transmission Rights
 
+**Final course report.** See the [Overleaf source](report/Submission/main.tex) and [reproduction guide](report/Submission/README.md) for the linked 2021–24 accounting, five-year factor comparison, three-bus dispatch test, solver timings and portfolio dependence experiment.
+
 **Start with the [illustrated walkthrough](report/WALKTHROUGH.md) and [poster figures and data](poster/README.md).** The [final reproduction steps](#final-evaluation-and-poster-reproduction) include the reserved 2025 experiments. The study covers 2021–25 and uses 2020 for history.
 
 This is a reproducible empirical research project for the proposal *A Power System Factor Model for Financial Transmission Rights* (November 2026). It is not an investment strategy or a simulation of executable returns. The dependent variable is contractual target profit, not actual settlement cash flows.
