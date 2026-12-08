@@ -1,0 +1,21 @@
+nomatch MC share by (type,inDA):
+DeviceType   inDA 
+Flowgate     False    0.0149
+Line         False    0.0522
+             True     0.0027
+Nomogram     False    0.0137
+             True     0.0017
+Transformer  False    0.0130
+             True     0.0189
+Name: mc, dtype: float64
+                          DeviceName   DeviceType Contingency
+51845                  KOKOMOPS BK4S  Transformer    CIN23003
+23071                   THOMPSON TR1  Transformer    IPL34008
+30384                   KEWAN_IP TR2  Transformer    AMI13298
+11534               MASN-WLWD-2    A         Line    AMO34X20
+22751               6909           B         Line    NIP13068
+23184                   PKFLS    TR2  Transformer   BASE CASE
+38087               SANDLAKE SAL_T31  Transformer    ALE13176
+23460  FG23689 OLIVE    2_P AEP34092     Nomogram    AEP34092
+40144               FIRY11         1         Line   BASE CASE
+45386                  KOKOMOPS BK6S  Transformer    CIN23018

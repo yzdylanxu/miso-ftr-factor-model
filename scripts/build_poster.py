@@ -10,8 +10,8 @@ from scipy.stats import t
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pricing import infer
-from pricing_figures import plt, INK, GRAY, TEAL, ORANGE
+from miso_ftr.pricing.factors import infer
+from miso_ftr.figures.pricing import plt, INK, GRAY, TEAL, ORANGE
 
 DATA = ROOT / 'poster/data'
 FIG = ROOT / 'poster/figures'

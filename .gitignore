@@ -12,3 +12,19 @@ __pycache__/
 *.key
 # The supplied v0.1 files are already tracked. Ignore additional generated outputs.
 /results/
+
+# Local design drafts and distribution bundles
+/poster/Accounting/
+/poster/Balanced/
+/poster/Final/
+/poster/Optimization/
+/report/*.zip
+/report/MISO_FTR_Research_Guide.pdf
+/report/Submission/main.pdf
+/report/Submission/*.zip
+*.aux
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+/report/Submission/*.log
+/report/Submission/*.out

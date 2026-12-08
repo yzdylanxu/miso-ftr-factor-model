@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from pricing import hac_fit
+from miso_ftr.pricing.factors import hac_fit
 
 
 class CalendarInference(unittest.TestCase):

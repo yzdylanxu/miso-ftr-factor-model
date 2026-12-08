@@ -1,0 +1,339 @@
+
+====================================================================================================
+E1 run: mode=dev, 48 delivery months 2021-01..2024-12, output ./agents/experiments/E1v2-linked-auction
+====================================================================================================
+2025 lock check passed (load_awards(2025-01) raised HoldoutLocked: 2025-01 is in the locked 2025 holdout)
+frozen dev name table sha256 9d66e1ac5b795320c263cdb516ac05775160ae018fc5f7d39cca810376d9dc06 (work/agents/E1/names_frozen_dev.csv, frozen_name_table.sha256)
+auction contingency codebook: 956 codes in Tier-1 rows
+monthly DA constraint statistics ready for 60 months (4s)
+2021-01 done (4s)
+2021-02 done (5s)
+2021-03 done (5s)
+2021-04 done (5s)
+2021-05 done (6s)
+2021-06 done (6s)
+2021-07 done (6s)
+2021-08 done (7s)
+2021-09 done (7s)
+2021-10 done (8s)
+2021-11 done (8s)
+2021-12 done (9s)
+2022-01 done (9s)
+2022-02 done (9s)
+2022-03 done (10s)
+2022-04 done (10s)
+2022-05 done (11s)
+2022-06 done (11s)
+2022-07 done (12s)
+2022-08 done (12s)
+2022-09 done (12s)
+2022-10 done (13s)
+2022-11 done (13s)
+2022-12 done (14s)
+2023-01 done (14s)
+2023-02 done (15s)
+2023-03 done (15s)
+2023-04 done (16s)
+2023-05 done (16s)
+2023-06 done (17s)
+2023-07 done (17s)
+2023-08 done (18s)
+2023-09 done (18s)
+2023-10 done (19s)
+2023-11 done (19s)
+2023-12 done (20s)
+2024-01 done (20s)
+2024-02 done (21s)
+2024-03 done (21s)
+2024-04 done (22s)
+2024-05 done (22s)
+2024-06 done (23s)
+2024-07 done (24s)
+2024-08 done (24s)
+2024-09 done (25s)
+2024-10 done (26s)
+2024-11 done (26s)
+2024-12 done (27s)
+
+====================================================================================================
+HONESTY CHECKS
+====================================================================================================
+Identity: sum_g F_g + F_M = MW-weighted mean profit, max abs error over 276 case-listings = 2.22e-16
+Identity: group totals via paths vs via constraint-level X_k c_k, max abs error (in $/MWh) = 3.26e-16
+(Both identities are bookkeeping, not evidence about the network or the auction. F_M is the per-path residual, so the first holds by construction; its only data content is that the MW-weighted (Y - P)/H of the kept paths equals the awards-file profit_per_mwh on those paths. The second compares the path route with the constraint route, which share c_k, B rows and groups, so it only tests the aggregation algebra. Neither says anything about B or PTDF accuracy; the reconstruction R2 below does.)
+Coverage (mean over class-months): kept MW share 0.963 | Tier-1 share of auction MC 0.680 | listed (any tier) share of MC 0.862
+Coverage by class:
+          kept_mw_share  tier1_mc_share  listed_mc_share  n_listed_devices
+cls                                                                       
+Off-peak         0.9638          0.7054           0.8766          317.7500
+Peak             0.9618          0.6547           0.8480          340.5000
+Reconstruction R2 of path profit (Y-P) by sum_k e_ik (S_k - lam_k), MW-weighted within class-month; mean 0.340, median 0.382 (uses realized S: a reconstruction check of B and the bookkeeping, not a forecast)
+Scope of the totals: kept-path target profit $199.63M vs $208.87M over ALL awards (4.4% of dollars on paths with an endpoint outside the node set of B); every dollar figure below is "kept paths" and is not the market total.
+Share of realized |S| mass by group (pooled over all class-months):
+                 abs_S   abs_S_exposed      n  share_of_abs_S  share_with_exposure
+group                                                                             
+L-new   2,967,654.3100  2,021,034.8100   9144          0.0620               0.6810
+L-pers  7,291,113.7300  7,291,113.7300   1798          0.1523               1.0000
+L-reg   6,330,486.6100  6,330,486.6100   3264          0.1323               1.0000
+L-spor  8,381,154.9900  8,381,154.9900  17680          0.1751               1.0000
+N-dev   6,314,560.0700          0.0000   5881          0.1319               0.0000
+N-fam   2,923,953.3500  2,923,953.3500   2491          0.0611               1.0000
+U-seen 13,656,914.5300 13,656,914.5300   9291          0.2853               1.0000
+Lock: no 2025 data was read in this run (FINAL_HOLDOUT unset, HoldoutLocked verified above).
+
+====================================================================================================
+(A) MARKET GROUP FACTORS  F_g = MW-weighted profit from each constraint group, $/MWh
+====================================================================================================
+   class component  mean_F   hac_t      p  share_months_pos  months   bh_q  bh_q_pooled7
+    Peak    L-pers -0.0100 -1.5082 0.1382            0.3958      48 0.2150           NaN
+    Peak     L-reg -0.0136 -2.3151 0.0250            0.3333      48 0.0438           NaN
+    Peak    L-spor -0.0492 -4.1068 0.0002            0.1458      48 0.0005           NaN
+    Peak    U-seen  0.0876  5.7576 0.0000            1.0000      48 0.0000           NaN
+    Peak     N-fam  0.0183  4.0941 0.0002            0.8958      48 0.0005           NaN
+    Peak     N-dev  0.0000     NaN    NaN            0.0000      48 1.0000           NaN
+    Peak     L-new  0.0059  1.2585 0.2144            0.5833      48 0.3002           NaN
+    Peak         M  0.0465  5.0109 0.0000            0.7500      48    NaN           NaN
+    Peak     Total  0.0855  3.4887 0.0011            0.7500      48    NaN           NaN
+Off-peak    L-pers -0.0058 -0.7566 0.4531            0.3958      48 0.5286           NaN
+Off-peak     L-reg -0.0117 -2.4237 0.0193            0.3333      48 0.0385           NaN
+Off-peak    L-spor -0.0403 -5.2989 0.0000            0.1250      48 0.0000           NaN
+Off-peak    U-seen  0.0862  5.5242 0.0000            1.0000      48 0.0000           NaN
+Off-peak     N-fam  0.0127  3.2949 0.0019            0.8750      48 0.0044           NaN
+Off-peak     N-dev  0.0000     NaN    NaN            0.0000      48 1.0000           NaN
+Off-peak     L-new  0.0022  0.8749 0.3861            0.5833      48 0.4913           NaN
+Off-peak         M  0.0510  5.1245 0.0000            0.8125      48    NaN           NaN
+Off-peak     Total  0.0942  4.8011 0.0000            0.7500      48    NaN           NaN
+  Pooled    L-pers -0.0077 -1.1275 0.2653            0.3750      48    NaN        0.3095
+  Pooled     L-reg -0.0127 -2.4697 0.0172            0.2500      48    NaN        0.0301
+  Pooled    L-spor -0.0448 -5.0321 0.0000            0.1250      48    NaN        0.0000
+  Pooled    U-seen  0.0873  5.7562 0.0000            1.0000      48    NaN        0.0000
+  Pooled     N-fam  0.0153  4.2909 0.0001            0.9167      48    NaN        0.0002
+  Pooled     N-dev  0.0000     NaN    NaN            0.0000      48    NaN        1.0000
+  Pooled     L-new  0.0040  1.2448 0.2194            0.5625      48    NaN        0.3071
+  Pooled         M  0.0490  5.4237 0.0000            0.8333      48    NaN           NaN
+  Pooled     Total  0.0906  4.3503 0.0001            0.7708      48    NaN           NaN
+bh_q = Benjamini-Hochberg over the spec family (7 groups x 2 classes = 14 tests, Peak and Off-peak rows). bh_q_pooled7 is an EXTRA BH over the 7 pooled-class tests only (less strict, not the spec family); cite bh_q for the headline.
+N-dev has no exposure by spec (its payoff sits in F_M); its factor is exactly 0, p treated as 1 in BH.
+
+Sensitivity, pooled: "listed" = modal family per auction row (v1) vs all matched families (headline):
+component  mean_F_modal_family   hac_t  dollars_M  mean_F_all_families
+   L-pers              -0.0077 -1.1277   -16.1539              -0.0077
+    L-reg              -0.0127 -2.4714   -29.0652              -0.0127
+   L-spor              -0.0449 -5.0427  -108.4872              -0.0448
+   U-seen               0.0874  5.7667   196.3900               0.0873
+    N-fam               0.0154  4.3564    32.5454               0.0153
+    N-dev               0.0000     NaN     0.0000               0.0000
+    L-new               0.0039  1.2076     6.9282               0.0040
+        M               0.0490  5.4237   117.4769               0.0490
+
+Dollar totals, $M (target profit basis, kept paths):
+cls        Off-peak     Peak    Pooled
+component                             
+L-pers      -5.8000 -10.3500  -16.1500
+L-reg      -14.2700 -14.7700  -29.0400
+L-spor     -50.3800 -57.8500 -108.2300
+U-seen      99.6100  96.4900  196.1000
+N-fam       13.7000  18.5200   32.2100
+N-dev        0.0000   0.0000    0.0000
+L-new        2.1900   5.0700    7.2600
+M           63.6100  53.8700  117.4800
+Total      108.6700  90.9700  199.6300
+
+Dollar totals by year, $M:
+component   L-pers    L-reg   L-spor  U-seen   N-fam  N-dev   L-new       M   Total
+year                                                                               
+2021        6.6100   2.9600 -10.2300 47.9600  7.4300 0.0000  5.9200 14.5200 75.1600
+2022      -15.0900 -16.4000 -38.2700 72.6900 12.4300 0.0000  1.2500 34.1000 50.7100
+2023       -3.8500  -7.9400 -25.1800 38.3800  8.5700 0.0000  1.1200 26.1500 37.2600
+2024       -3.8100  -7.6600 -34.5500 37.0700  3.7800 0.0000 -1.0300 42.7000 36.5000
+
+====================================================================================================
+(B1) PLACEBO LISTING: groups rebuilt from the auction of month m-6 (past only)
+====================================================================================================
+42 months with a placebo listing (2021-07..2024-12)
+   class component  months  real_mean  real_t  placebo_mean  placebo_t  real_minus_placebo  diff_hac_t  diff_p
+    Peak    L-pers      42    -0.0130 -1.9226       -0.0296    -2.6000              0.0166      1.7235  0.0923
+    Peak     L-reg      42    -0.0151 -2.2917       -0.0398    -2.6647              0.0247      2.0253  0.0494
+    Peak    L-spor      42    -0.0499 -3.6494       -0.0555    -3.4882              0.0056      0.4287  0.6704
+    Peak    U-seen      42     0.0923  5.6063        0.1449     4.9108             -0.0527     -2.9190  0.0057
+    Peak     N-fam      42     0.0189  3.7720        0.0218     3.2599             -0.0028     -1.0398  0.3045
+    Peak     N-dev      42     0.0000     NaN        0.0000        NaN              0.0000         NaN     NaN
+    Peak     L-new      42     0.0035  0.7423       -0.0048    -1.1256              0.0083      2.1154  0.0405
+    Peak         M      42     0.0470  4.6889        0.0467     1.3033              0.0003      0.0086  0.9932
+Off-peak    L-pers      42    -0.0073 -0.9158       -0.0245    -2.0169              0.0172      1.7113  0.0946
+Off-peak     L-reg      42    -0.0131 -2.4725       -0.0178    -1.7211              0.0047      0.5141  0.6099
+Off-peak    L-spor      42    -0.0433 -5.3644       -0.0446    -3.3444              0.0013      0.1101  0.9128
+Off-peak    U-seen      42     0.0904  5.2463        0.1263     5.1946             -0.0359     -3.7149  0.0006
+Off-peak     N-fam      42     0.0098  3.3357        0.0132     3.3215             -0.0034     -1.9458  0.0586
+Off-peak     N-dev      42     0.0000     NaN        0.0000        NaN              0.0000         NaN     NaN
+Off-peak     L-new      42     0.0012  0.4387       -0.0039    -1.3526              0.0051      2.5109  0.0161
+Off-peak         M      42     0.0527  4.7373        0.0417     1.5380              0.0110      0.4018  0.6899
+  Pooled    L-pers      42    -0.0098 -1.4036       -0.0268    -2.3516              0.0169      1.7823  0.0821
+  Pooled     L-reg      42    -0.0141 -2.4599       -0.0282    -2.3210              0.0141      1.3843  0.1738
+  Pooled    L-spor      42    -0.0467 -4.6764       -0.0498    -3.6327              0.0032      0.3221  0.7490
+  Pooled    U-seen      42     0.0919  5.5467        0.1354     5.1475             -0.0436     -3.4953  0.0012
+  Pooled     N-fam      42     0.0142  3.8415        0.0173     3.3710             -0.0031     -1.5666  0.1249
+  Pooled     N-dev      42     0.0000     NaN        0.0000        NaN              0.0000         NaN     NaN
+  Pooled     L-new      42     0.0023  0.6868       -0.0043    -1.2501              0.0066      2.4631  0.0181
+  Pooled         M      42     0.0502  5.0400        0.0444     1.4508              0.0058      0.1883  0.8516
+
+====================================================================================================
+(B2) BINDING-FREQUENCY-MATCHED COMPARISON on auction-priced constraint-months (lam != 0; E1v2 linking; exposure-free)
+====================================================================================================
+auction-priced constraint-months: 27918; window-hours cut points (pooled 2021-2024 quintiles): [  0.   4.  28. 113.]
+                                    0          1          2          3
+quintile                       2.0000     3.0000     4.0000     5.0000
+n                         10,974.0000 5,619.0000 5,727.0000 5,598.0000
+window_hours_min               0.0000     4.0000    28.0000   113.0000
+window_hours_max               3.0000    27.0000   112.0000 3,439.0000
+auction_mean_ratio             0.8315    -0.1441     0.8663     1.2595
+auction_median_ratio           0.0000     0.0000     0.0000     0.0000
+auction_pooled_ratio           0.0982     0.1836     0.2789     0.6036
+auction_share_S0               0.9124     0.8697     0.7655     0.4837
+n_hist_nonzero             1,788.0000 5,619.0000 5,727.0000 5,598.0000
+hist_mean_ratio              123.7339     3.7127     0.8215     1.0623
+hist_median_ratio              0.0000     0.0000     0.0000     0.0053
+hist_pooled_ratio_all        283.9622     3.6472     1.5150     0.9040
+hist_pooled_ratio_nonzero     55.0746     3.6472     1.5150     0.9040
+hist_share_S0_nonzero          0.9195     0.8697     0.7655     0.4837
+
+Same-rows comparison (lamH != 0, n=18732): auction pooled S/lam = 0.451; history pooled S/lamH = 1.022; auction mean ratio 0.638 vs history 13.493
+
+====================================================================================================
+(C) SHARE OF REALIZED |S| MASS ON A LISTED DEVICE
+====================================================================================================
+(sample = months with a placebo listing, shares averaged over the two classes)
+category                  list  months  mean_share  mean_share_all_months  real_minus_list  paired_hac_t      p
+    seen                  real      42      0.6124                 0.6144              NaN           NaN    NaN
+    seen               placebo      42      0.4625                    NaN           0.1499        6.0390 0.0000
+    seen          history_topN      42      0.8760                    NaN          -0.2636      -15.4406 0.0000
+    seen                random      42      0.2308                    NaN           0.3817       12.3412 0.0000
+    seen history_topN_matchedN      42      0.8274                    NaN          -0.2150      -14.2989 0.0000
+   N-fam                  real      42      0.4372                 0.4316              NaN           NaN    NaN
+   N-fam               placebo      42      0.3208                    NaN           0.1164        4.3845 0.0001
+   N-fam          history_topN      42      0.5431                    NaN          -0.1059       -2.8584 0.0067
+   N-fam                random      42      0.2441                    NaN           0.1931        5.4297 0.0000
+   N-fam history_topN_matchedN      42      0.4325                    NaN           0.0047        0.1412 0.8884
+   N-dev                  real      42      0.1492                 0.1511              NaN           NaN    NaN
+   N-dev               placebo      42      0.0520                    NaN           0.0972        3.7985 0.0005
+   N-dev          history_topN      42      0.0000                    NaN           0.1492        6.7799 0.0000
+   N-dev                random      42      0.0000                    NaN           0.1492        6.7799 0.0000
+   N-dev history_topN_matchedN      42      0.0000                    NaN           0.1492        6.7799 0.0000
+
+By class:
+list               history_topN  history_topN_matchedN  placebo  random   real
+cls      category                                                             
+Off-peak N-dev           0.0000                 0.0000   0.0561  0.0000 0.1427
+         N-fam           0.5485                 0.4703   0.3375  0.2136 0.4535
+         seen            0.8895                 0.8393   0.4647  0.2225 0.6042
+Peak     N-dev           0.0000                 0.0000   0.0479  0.0000 0.1556
+         N-fam           0.5377                 0.3948   0.3041  0.2747 0.4209
+         seen            0.8626                 0.8156   0.4603  0.2391 0.6207
+
+Mass-pooled shares (sum of listed |S| over sum of |S|):
+list      history_topN  history_topN_matchedN  placebo  random   real
+category                                                             
+N-dev           0.0000                 0.0000   0.0596  0.0000 0.1357
+N-fam           0.5552                 0.4442   0.3102  0.2560 0.4339
+seen            0.8780                 0.8287   0.4531  0.2131 0.6141
+
+====================================================================================================
+(D) CONSTRAINT-LEVEL FORECAST COMPARISON (auction-priced constraint-months with market exposure, weights |X_k|)
+====================================================================================================
+auction-priced constraint-months 27918; with nonzero market exposure 21570 (77.3%); the rest are new-device constraints with no exposure row.
+                     spec  class  term  mean_slope    nw_t  months  mean_cs_wR2  pooled_sample_wR2
+full: lamA + lamH + S_lag Pooled const     27.5991  0.4350      48       0.3462             0.2344
+full: lamA + lamH + S_lag Pooled   lam      0.2936  6.4861      48       0.3462             0.2344
+full: lamA + lamH + S_lag Pooled  lamH      0.2660  4.0290      48       0.3462             0.2344
+full: lamA + lamH + S_lag Pooled S_lag      0.2578  4.3091      48       0.3462             0.2344
+                lamA only Pooled const     -0.4440 -0.0064      48       0.2359             0.1764
+                lamA only Pooled   lam      0.5319  8.6930      48       0.2359             0.1764
+                lamH only Pooled const   -224.0668 -3.7119      48       0.2063             0.1409
+                lamH only Pooled  lamH      0.7984  5.3111      48       0.2063             0.1409
+               S_lag only Pooled const   -325.6334 -6.0111      48       0.2334             0.1738
+               S_lag only Pooled S_lag      0.4921  6.7534      48       0.2334             0.1738
+              lamA + lamH Pooled const     40.9605  0.5857      48       0.2931             0.2055
+              lamA + lamH Pooled   lam      0.3821  6.2119      48       0.2931             0.2055
+              lamA + lamH Pooled  lamH      0.4128  3.8747      48       0.2931             0.2055
+             lamA + S_lag Pooled const     -8.0208 -0.1318      48       0.3140             0.2234
+             lamA + S_lag Pooled   lam      0.3588  8.1326      48       0.3140             0.2234
+             lamA + S_lag Pooled S_lag      0.3094  4.5374      48       0.3140             0.2234
+
+Mean cross-sectional (unweighted) correlations among the regressors and S, 96 class-month cross-sections:
+         lam   lamH  S_lag      S
+lam   1.0000 0.6134 0.5303 0.4527
+lamH  0.6134 1.0000 0.5485 0.4260
+S_lag 0.5303 0.5485 1.0000 0.4507
+S     0.4527 0.4260 0.4507 1.0000
+Single pooled weighted OLS on all 21570 constraint-months (not Fama-MacBeth): const 6.61, lamA 0.250, lamH 0.242, S_lag 0.197
+The Fama-MacBeth slopes are means of monthly cross-section slopes. The class constants (Peak 2.7, Off-peak 52.5; NW t 0.04, 0.71) offset in the pooled mean and are not significant. The near-equal slopes reflect three noisy, correlated proxies (pairwise correlations about 0.5-0.6) that each carry part of one signal; the single pooled weighted OLS is similar (0.25/0.24/0.20).
+
+Peak and Off-peak:
+                     spec    class  term  mean_slope   nw_t  months  mean_cs_wR2  pooled_sample_wR2
+full: lamA + lamH + S_lag     Peak const      2.7230 0.0449      48       0.3127             0.2344
+full: lamA + lamH + S_lag     Peak   lam      0.2841 6.0679      48       0.3127             0.2344
+full: lamA + lamH + S_lag     Peak  lamH      0.2687 4.8583      48       0.3127             0.2344
+full: lamA + lamH + S_lag     Peak S_lag      0.2215 2.9889      48       0.3127             0.2344
+full: lamA + lamH + S_lag Off-peak const     52.4753 0.7137      48       0.3798             0.2344
+full: lamA + lamH + S_lag Off-peak   lam      0.3031 5.5146      48       0.3798             0.2344
+full: lamA + lamH + S_lag Off-peak  lamH      0.2632 2.9721      48       0.3798             0.2344
+full: lamA + lamH + S_lag Off-peak S_lag      0.2941 4.7384      48       0.3798             0.2344
+
+====================================================================================================
+(E) NETWORK FIT OF THE AUCTION PRICES (diagnostic only; lam_hat is never used for premia)
+====================================================================================================
+r2_fold0_mean           0.9707
+r2_fold0_median         0.9757
+r2_cv_mean              0.9731
+r2_block_cv_mean        0.8837
+r2_block_cv_median      0.8927
+path_r2_cv_mw_mean      0.7037
+path_r2_cv_mw_median    0.7230
+max_abs_P_diff          0.0050
+cases                  96.0000
+Note: the path R2 here is the mean over class-months of the MW-weighted cross-fitted R2 (I10 quotes a pooled number, 0.70).
+
+====================================================================================================
+(A2) MISMATCH SPLIT: M = payoff residual - unattributed auction charge ($M, kept paths)
+====================================================================================================
+             M  M_payoff  M_charge  attributed_charge  actual_charge  attributed_share_of_charge
+year                                                                                            
+2021   14.5206   27.9606   13.4400            90.9892       104.4292                      0.8713
+2022   34.1011   43.4806    9.3795           187.8570       197.2365                      0.9524
+2023   26.1508   19.6821   -6.4688           121.2369       114.7681                      1.0564
+2024   42.7044   50.8169    8.1125           111.8122       119.9246                      0.9324
+Total 117.4769  141.9401   24.4632           511.8952       536.3584                      0.9544
+
+====================================================================================================
+(F) PATH ALPHA TEST (exploratory): M0 G = a + b MKT   vs   M1 adds the 7 group factors and F_M
+====================================================================================================
+Endpoint-excluded identity MKT = sum of the 8 components: max abs error 1.35e-15
+Paths present in >= 24 months: 5499 of 525666 (23.3% of MW-months)
+M0 alphas match pricing.hac_fit on 50 paths (assert passed).
+                                      0       1         2
+group                            Pooled    Peak  Off-peak
+paths                              5499    2843      2656
+mean_abs_alpha_M0                0.3700  0.3789    0.3605
+mean_abs_alpha_M1                0.5576  0.5933    0.5194
+mean_abs_alpha_change            0.5070  0.5658    0.4409
+median_abs_alpha_M0              0.1714  0.1928    0.1520
+median_abs_alpha_M1              0.2590  0.2896    0.2217
+share_abs_t_gt2_M0               0.1655  0.1555    0.1762
+share_BH10_M0                    0.0338  0.0250    0.0546
+share_abs_t_gt2_M1               0.1002  0.0939    0.1069
+share_BH10_M1                    0.0024  0.0025    0.0023
+median_adjR2_M0                 -0.0089 -0.0095   -0.0083
+median_adjR2_M1                  0.0947  0.0803    0.1092
+median_adjR2_gain                0.0667  0.0567    0.0744
+pass_mean_abs_alpha_falls_10pct   False   False     False
+(parameters: M0 has 2 incl. intercept; M1 has 1 + 8 effective factor columns because MKT = sum of the 8 components; because MKT = sum of the components, M1 spans the same space as the 7 group factors + F_M, so including the plug F_M is not what drives the alpha change: dropping MKT or F_M gives the identical alpha)
+Selection note: keeping paths present in >= 24 months uses future path presence (spec-mandated) and keeps only 23.3% of MW-months. The factors are contemporaneous realized payoffs, so this test is not out-of-sample pricing evidence.
+
+====================================================================================================
+(G) FIGURES
+====================================================================================================
+figures written: ['G1_profit_by_group.png', 'G2_quintile_share_of_price.png', 'G3_listing_shares.png', 'G4_waterfall_2024-06_peak.png']
+
+====================================================================================================
+DONE in 0.5 min; result.json written to ./agents/experiments/E1v2-linked-auction/result.json
+====================================================================================================

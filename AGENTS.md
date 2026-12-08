@@ -14,3 +14,8 @@
 - Read report/WALKTHROUGH.md and poster/README.md for the reconciled samples. The December 4 agent report describes development only.
 - Keep E1/E2 development tables separate from their final/ folders. The authorized 2025 evaluation is complete. Reproducing it does not create a new holdout. Preserve the default lock and do not tune against its results.
 - Rebuild poster assets using scripts/build_poster.py. Do not manually replace data labels or mix the price-controlled E2 test with the MW-market time-series tests.
+
+## Public code layout
+
+- Run research stages as Python modules from the repository root. See docs/reproduction.md for current names and report/Submission/README.md for the exhibit audit. Keep only the frozen pilot scripts at the root.
+- Run make check before release. Preserve the distinction between revised 2021–24 accounting and the already evaluated five-year pricing pipeline.

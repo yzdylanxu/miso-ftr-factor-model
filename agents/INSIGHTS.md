@@ -152,3 +152,52 @@ This is a BARRA-style monthly cross-section of path profit on ex-ante loadings x
 - The final E1 run gives N-dev listed share 0.12 (real) vs 0.05 (m−6 placebo), t 3.1. Round 2 gave 10.3% vs 7.8%, t 1.3.
 - Absolute coverage is still small.
 - The window ends at m−2, so this may be recency (a device that bound in m−1) rather than foresight. It is untested.
+
+## I16. Network mapping (E3, exploratory, 2026-12-05)
+- **Auction contingency codes are learnable.** Tier-1 rows map 916 codes to DA contingency text, with 99% purity.
+- **More auction marginal cost links to exact DA IDs:** 80.3%, up from 68%, by matching branch plus contingency.
+- **Most still-unmatched marginal cost is on devices DA never binds** (about 9.4% of MC): auction charges with no DA payout.
+- **The ridge B is physically located on the right lines:**
+  - Its extreme nodes sit in the constraint's own areas 7–10× more often than chance.
+  - Nodes named after the constraint's stations sit at about the 91st–98th percentile of |B|.
+  - The two ends of a line sit on opposite sides, with median 99.7th percentile exposure (28 lines).
+- **Contingency text maps to known branches for only 30% of mass.** So a hierarchical line + contingency ridge is feasible, while an LODF-structured B is not.
+- Details: `agents/experiments/E3-network-map/notes.md`.
+
+## I17. E1 rerun with the new auction–DA linking (E1v2, 2026-12-05)
+**Linking coverage.**
+- Contingency codes learned point in time, plus line-level pricing for rows where only the branch matches, link **86% of auction marginal cost**, against 68% priced in E1.
+- Attributed auction charge is $511.9M of the $536.4M actually paid (95%).
+- With the hierarchical ridge B it is 98%.
+
+**Group profits, 2021–24, $M.** Total profit is unchanged at $199.6M.
+
+| Group | E1 | E1v2 |
+|---|---:|---:|
+| Listed (all four groups) | −67.4 | −146.0 |
+| L-spor | −56.3 | −108.2 (t −5.0) |
+| U-seen | +213.5 | +196.1 |
+| Mismatch M | +19.6 | +117.5 |
+
+**Why M moved.** In E1, about a quarter of the auction charge was unattributed and sat in M as a negative. That hid a large payoff residual: +$141.9M of DA congestion income not reproduced by B × S, such as new devices and B error.
+
+**What did not change.**
+- The selection reading holds. The m−6 placebo loses as much on L-spor: real − placebo +0.003, t 0.3.
+- The fit check holds. Out-of-node R² 0.973; utility-area holdout 0.884 (new, saved); path R² 0.704.
+- The hierarchical ridge barely changes groups (within $5M).
+
+Details: `agents/experiments/E1v2-linked-auction/notes.md`.
+
+## I18. M is mostly congestion on devices with no history (2026-12-06)
+**Seen constraints, pooled.** Each listed group pooled with its unlisted twin (same window-activity bucket) nets about zero: +$42.7M, t 1.2, 2021–24. A zero auction price is a price, so L and U should be read together.
+
+**Oracle-B attribution of the payoff residual (+$141.9M).** B is refit on the delivery month itself, cross-fitted across odd and even days:
+- **Constraint IDs with no 12-month history:** +$89M (N-dev +63, about $16M every year, t 6.7).
+- **Within-month episodes and estimation error:** +$53M.
+- **Seen constraints:** −$0.0M.
+
+**Ridge λ.** A 100× lower λ moves the payoff residual by $16M or less, so window shrinkage is not what M is. The base λ (1e4) is near the best path payoff fit.
+
+**Story.** What history shows is priced about right. The money is in network events the past 12 months do not contain.
+
+Details: `agents/experiments/E1v2-linked-auction/notes.md` §8.

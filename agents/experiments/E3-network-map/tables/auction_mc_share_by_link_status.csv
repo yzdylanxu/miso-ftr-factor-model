@@ -1,0 +1,5 @@
+status,Flowgate,Line,Nomogram,Transformer
+branch_only,0.0,0.0509,0.0219,0.0073
+exact,0.0,0.053,0.0533,0.0127
+nomatch,0.0149,0.0548,0.0154,0.0319
+tier1,0.0,0.0,0.6839,0.0

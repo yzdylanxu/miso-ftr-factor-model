@@ -27,7 +27,7 @@ from scipy.linalg import cho_factor, cho_solve
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from build_panel import WORK, report  # noqa: E402
+from miso_ftr.data.panel import WORK, report  # noqa: E402
 from run_analysis import peak_mask  # noqa: E402,F401
 
 CONFIG = json.loads((ROOT / 'agents/config.json').read_text())

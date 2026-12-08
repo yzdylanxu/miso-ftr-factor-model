@@ -4,7 +4,7 @@ import numpy as np
 from scipy import sparse
 from scipy.optimize import lsq_linear
 
-from rolling_factors import fit_exposures
+from miso_ftr.network.rolling import fit_exposures
 
 
 class ExposureTest(unittest.TestCase):

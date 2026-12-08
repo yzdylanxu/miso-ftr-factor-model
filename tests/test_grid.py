@@ -4,10 +4,10 @@ import numpy as np
 from scipy import sparse, stats
 from scipy.optimize import lsq_linear
 
-from grid_characteristics import moments
-from grid_pricing import batch_fit
-from pricing import hac_fit
-from rolling_factors import fit_exposures
+from miso_ftr.network.characteristics import moments
+from miso_ftr.pricing.comparison import batch_fit
+from miso_ftr.pricing.factors import hac_fit
+from miso_ftr.network.rolling import fit_exposures
 
 
 class GridExperimentTests(unittest.TestCase):

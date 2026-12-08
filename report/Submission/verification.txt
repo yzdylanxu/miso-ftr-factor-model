@@ -1,0 +1,43 @@
+Penalty range and historical fit
+     lam          M  r2_cv_mean
+   100.0 105.893309    0.971981
+  1000.0 110.866149    0.972109
+ 10000.0 117.476875    0.973130
+100000.0 122.237143    0.977152
+Earlier direct-price-link residual, millions 19.553058999999998
+Awards, matched, total, first 48 months 2819354 2811142 262615772.19299996 208865801.36699998
+Table 1
+through         model  paths  abs_alpha    sig10
+2024-12        market   5496   0.371092 0.223981
+2024-12    physical_3   5496   0.314218 0.194687
+2024-12 statistical_3   5496   0.315482 0.195233
+2025-12        market   5496   0.325741 0.215429
+2025-12    physical_3   5496   0.281962 0.189047
+2025-12 statistical_3   5496   0.281971 0.193413
+    sample         model  k  paths  mean_abs_alpha  median_abs_alpha   sig_10  mean_adj_r2  chosen_on_validation
+evaluation        market  1   3986        0.351551          0.157798 0.225038     0.010394                 False
+evaluation    physical_3  3   3986        0.349799          0.162702 0.239839     0.045380                  True
+evaluation statistical_3  3   3986        0.360353          0.169574 0.244857     0.043991                  True
+    pooled        market  1   2943        0.305906          0.144323 0.207611     0.019473                 False
+    pooled    physical_3  3   2943        0.258966          0.126480 0.172953     0.068853                  True
+    pooled statistical_3  3   2943        0.258158          0.127649 0.179409     0.067655                  True
+       realized_tail    profit  joint_tail  model_tail
+draw                                                  
+False       0.415423  0.057434   -0.085596   -0.085596
+True        0.570474  0.086082    0.405496   -0.048118
+full      variable  months     mean     hac_t            p
+   joint_tail      48 0.491092 10.530546 5.880845e-14
+   model_tail      48 0.037478 12.420969 1.877703e-16
+       profit      48 0.028648  1.086100 2.829740e-01
+realized_tail      48 0.155052  3.148978 2.846188e-03
+months of increased realized risk 33
+post2022      variable  months     mean     hac_t            p
+   joint_tail      36 0.456847 10.167926 5.473513e-12
+   model_tail      36 0.038906 11.047758 5.869891e-13
+       profit      36 0.056397  2.111081 4.197965e-02
+realized_tail      36 0.093113  2.471678 1.845803e-02
+months of increased realized risk 22
+dispatch 6 {'min': 0.0005917079979553, 'median': 0.00061214604647825, 'max': 0.0040061250329017}
+qp_times 3 {'min': 0.2121464590309187, 'median': 0.2425799580523744, 'max': 0.2807993749156594}
+lp_times 112 {'min': 0.0245487079955637, 'median': 0.04596204153494905, 'max': 0.2098818329395726}
+All assertions passed.
