@@ -186,6 +186,23 @@ The full dated log of parent decisions is in `agents/decisions.md`; findings are
 - **2025 holdout:** not run. The permission classifier blocked unlocking it, and the user then chose to go straight to the report. 2025 stays untouched for a later clean test.
 - **Report:** workflow `ftr-report` (Sonnet writer → Haiku industry reader, Sonnet numbers checker and Haiku skeptic → Sonnet reviser) writes `report/ftr_factor_model_agents.md`. No TeX or pandoc engine is installed, so the report is Markdown.
 
+## 2026-12-05: Network mapping (E3) and E1 rerun (E1v2)
+**E3, exploratory** (`agents/experiments/E3-network-map/`):
+- An auction contingency-code dictionary learned from Tier-1 rows: 916 codes, 99% purity.
+- Exact auction-to-DA ID links for 80% of auction marginal cost.
+- Station-to-pricing-node name matching covers only 18% of branches.
+- Physical validation of B: extreme nodes sit in the constraint's own areas at 7–10 times chance, and the two ends of a line sit on opposite sides (median 99.7th percentile, 28 lines).
+- Contingency text maps to known branches for only 30% of mass.
+
+**E1v2** (`agents/experiments/E1v2-linked-auction/`):
+- E1 rerun with the new linking (86% of marginal cost linked; 95% of the actual auction charge attributed), plus the mismatch split, a utility-area fit holdout (R² 0.884) and a hierarchical-ridge sensitivity.
+- Listed losses go from −$67.4M to −$146.0M, U-seen is +$196.1M, and M is +$117.5M (payoff residual +$141.9M). The selection reading is unchanged.
+- Commands:
+  - `OMP_NUM_THREADS=4 .venv/bin/python agents/experiments/E1v2-linked-auction/run.py`
+  - `... run.py --hier`
+  - `... extra_figures.py`
+- The 2025 holdout is still locked.
+
 ## 2026-12-05 — Integration and frozen evaluation
 
 Combined the physical-risk branch and the agent-factor-model development work. Retained both instruction files, the frozen pilot, the original development results and the earlier Linux snapshot (7dc2daa). Commands are in the README under Final evaluation. No raw data changed.

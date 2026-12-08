@@ -1,0 +1,46 @@
+MC share by status:
+ status
+branch_only    0.0801
+exact          0.1190
+nomatch        0.1170
+tier1          0.6839
+Name: mc, dtype: float64
+DeviceType   Flowgate    Line  Nomogram  Transformer
+status                                              
+branch_only    0.0000  0.0509    0.0219       0.0073
+exact          0.0000  0.0530    0.0533       0.0127
+nomatch        0.0149  0.0548    0.0154       0.0319
+tier1          0.0000  0.0000    0.6839       0.0000
+exact rows: n_ids dist {1: 6728, 2: 1799, 3: 97, 4: 6, 5: 4}
+DeviceType
+Flowgate       0.014874
+Line           0.054823
+Nomogram       0.015439
+Transformer    0.031888
+Name: mc, dtype: float64
+         month                               DeviceName   DeviceType                      ControlArea Contingency        mc
+29597  2023-02                  FG6008 COLMBGR_IS23_1 A     Nomogram                              NaN   BASE CASE  45179.84
+19001  2022-05                                     1063     Flowgate                              NaN    AECCSW11  37875.87
+22133  2022-08                                     5642     Flowgate                              NaN     WR23002  36531.37
+16985  2022-03        FG25779 FTTHOHURON23_1 1 WAU23045     Nomogram                              NaN    WAU23045  30590.31
+12839  2021-12                         AMOCOSTEWV69_1 1         Line  FROM_BUS_CA ALTW TO_BUS_CA ALTW    DPC16006  29422.78
+19009  2022-05                                     2808     Flowgate                              NaN    LGE16003  25708.91
+14559  2022-01                 FG26263 NASHUA_ST_JOE  A     Nomogram                              NaN   BASE CASE  24758.21
+32424  2023-05                         6909           B         Line  FROM_BUS_CA NIPS TO_BUS_CA NIPS    NIP13068  23146.50
+23114  2022-09                             HARRISNN T1L  Transformer    FROM_BUS_CA WPS TO_BUS_CA WPS    WEC34005  20167.66
+10251  2021-09         FG6385 DARD_D_RUSL_S5 A EAOKE001     Nomogram                              NaN    EAOKE001  19104.44
+22307  2022-08         FG5267 DARD_D_RUSL_S5 A EAOKE001     Nomogram                              NaN    EAOKE001  18004.28
+15852  2022-02                  FG6008 GR_ISMCCOO34_1 A     Nomogram                              NaN   BASE CASE  17622.97
+53480  2024-09                                     2819     Flowgate                              NaN    LGEOVE03  17273.93
+19431  2022-06                         STANSSTANS69_1 1         Line  FROM_BUS_CA ALTW TO_BUS_CA ALTW    ALWMEC37  16860.87
+38039  2023-09                         ATTICA   BK1_230  Transformer    FROM_BUS_CA CIN TO_BUS_CA CIN    CIN34023  16443.00
+14516  2022-01         FG6152 11306          A MPSAEC01     Nomogram                              NaN    MPSAEC01  16055.59
+13783  2022-01                        BEN_CUCS       BE         Line  FROM_BUS_CA ALTE TO_BUS_CA ALTE    ALE13214  15246.07
+18288  2022-05                         ELBOWGRNTW41_1 1         Line    FROM_BUS_CA OTP TO_BUS_CA OTP   BASE CASE  15070.92
+12631  2021-11  -99:ADAMS-BVR CRK FLO BRIGGSRD-NROCHSTR     Nomogram                              NaN    NSP34102  14886.22
+22140  2022-08                                     2638     Flowgate                              NaN    TVA50031  14875.50
+16024  2022-03                         08STI08WVC13_1 1         Line    FROM_BUS_CA CIN TO_BUS_CA CIN    CIN34041  14334.00
+53486  2024-09                                     2821     Flowgate                              NaN    LGEOVE03  13720.21
+19273  2022-05         FG1900 HRSN_E_SUMMIT5 A AECSPA20     Nomogram                              NaN    AECSPA20  13304.53
+13958  2022-01                         Y-43_4         4         Line  FROM_BUS_CA ALTE TO_BUS_CA ALTE    ALE13214  12762.85
+44517  2024-02         FG1973 RUSL_E_RUSL_S5 A EAOKE001     Nomogram                              NaN    EAOKE001  11955.59

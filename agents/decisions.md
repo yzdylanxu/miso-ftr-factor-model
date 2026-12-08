@@ -59,3 +59,18 @@ Subagent tokens per workflow, as reported by the workflow harness:
 | Report | ~515k |
 
 The parent (Opus) session is not included.
+
+## 2026-12-05: E1v2 and the E1-only report
+**User requests.**
+- Explain the matching and the fit check, then regenerate E1.
+- Write an E1-only report in LaTeX, commit it, and push it to the branch.
+
+**PI choices.**
+- E1 is kept frozen. The rerun is a new experiment, `E1v2-linked-auction`, with the same spec, thresholds and B.
+- The new linking is: Tier-1 → exact (point-in-time codebook) → branch-level → none.
+- Two additions: the mismatch split (A2) and a utility-area block holdout in the fit check.
+- One sensitivity: the hierarchical ridge, with penalties 1e4 / 1e5, which are a choice, not tuned.
+
+**Diagnostic.** M rose by $98M. I checked whether this is over-attribution and found it is not: the relinked charges fit path prices better (R² 0.665 vs 0.632 on 14 sample class-months) and total 95% of actual charges.
+
+**Report workflow `e1v2-report`.** A Sonnet writer, then a Sonnet numbers checker and a Haiku industry reader, then a Sonnet reviser. Output: `report/e1_constraint_accounting.tex`.
