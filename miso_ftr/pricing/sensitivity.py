@@ -1,9 +1,9 @@
 """Check whether downside spreads survive controls for mean exposure and volatility."""
 import numpy as np
 import pandas as pd
-from grid_experiment import OUT
-from build_panel import TABLES
-from pricing import MONTHS, infer
+from miso_ftr.network.rank import OUT
+from miso_ftr.data.panel import TABLES
+from miso_ftr.pricing.factors import MONTHS, infer
 
 
 def matched(group):

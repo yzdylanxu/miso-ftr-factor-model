@@ -18,7 +18,7 @@ The numerical audit, coefficient and aggregation outputs are retained here. All 
 
 ## Refit from market inputs
 
-Use the root README, in order, for acquisition, pilot verification, monthly caches, rolling factors, pricing, grid characteristics, portfolio and final evaluation. The raw archives and pickle caches are excluded from this distribution. Restore original inputs at the manifest paths or use the acquisition downloader and the April supplement. Some URLs for initially supplied archives were inferred, as recorded in DATA_MANIFEST.csv. Compare checksums before attributing changes in results to code. The held-out-year run has already been evaluated.
+Use the [pipeline guide](../../docs/reproduction.md), in order, for acquisition, pilot verification, monthly caches, rolling factors, pricing, grid characteristics, portfolio and final evaluation. The raw archives and pickle caches are excluded from this distribution. Restore original inputs at the manifest paths or use the acquisition downloader and the April supplement. Some URLs for initially supplied archives were inferred, as recorded in DATA_MANIFEST.csv. Compare checksums before attributing changes in results to code. The held-out-year run has already been evaluated.
 
 After generating the caches, run these from the same root. The paired experiment makes 768 optimization calls on 96 month-by-class samples using four scenario designs and two LPs per design. It fails if the synchronous control differs from the stored minimum-risk allocation outcomes by more than 0.0001.
 
@@ -35,7 +35,7 @@ export MPLCONFIGDIR="$PWD/work/mpl"
 
 ## Revised constraint linking
 
-The accounting tables in evidence come from Shuchen He's agent-factor-model revision 0cf7bef815b0122a0aaf49db779ca690a80dd590, folder agents/experiments/E1v2-linked-auction/tables. The exception is alpha.csv, a frozen four-year regression reference from the poster. The report uses only the historical-window columns of M_oracle_summary.csv. No odd/even or delivery refit result is used. The reproducibility archive incorporates the revised scripts in their original relative folder so that a main checkout does not have to change branches. Run in a fresh copy with the earlier E1 development cache present. Run.py and its follow-ups write results into that experiment's tables directory. The evidence directory preserves the input snapshots used for the report. Review differences before refreshing it.
+The accounting tables in evidence come from Shuchen He's agent-factor-model revision 0cf7bef815b0122a0aaf49db779ca690a80dd590, folder agents/experiments/E1v2-linked-auction/tables. The exception is alpha.csv, a frozen four-year regression reference from the poster. The report uses only the historical-window columns of M_oracle_summary.csv. No odd/even or delivery refit result is used. This repository incorporates the revised scripts in their original relative folder so that a main checkout does not have to change branches. Run in a fresh copy with the earlier E1 development cache present. run.py and its follow-ups write results into that experiment's tables directory. The evidence directory preserves the input snapshots used for the report. Review differences before refreshing it.
 
 ~~~bash
 export OMP_NUM_THREADS=4

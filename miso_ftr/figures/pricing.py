@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy.stats import t
-from build_panel import TABLES
+from miso_ftr.data.panel import TABLES
 
 INK = '#142F46'
 TEAL = '#007D74'

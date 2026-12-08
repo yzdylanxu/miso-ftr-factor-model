@@ -1,21 +1,21 @@
 """Check whether the downside sort needs the grid model, and whether auction price explains it.
 
-Two questions about the grid_characteristics.py downside result:
+Two questions about the miso_ftr.network.characteristics downside result:
 1. Observed baseline: is downside computed from fitted congestion (exposures x past shadow
    prices) better than downside computed directly from each path's observed historical
    congestion (sink MCC minus source MCC) over the same trailing window and class hours?
 2. Price control: does the downside spread survive within clearing-price bins, within
    counterflow (price < 0) and prevailing-flow (price > 0) paths, and with MW weights?
 
-Inputs: work/grid/{month}-paths.pkl (grid_characteristics.py), work/monthly/{month}-awards.pkl
-and work/monthly/{month}-mcc.pkl (build_panel.py). Outputs go to work/riskcheck/ and research/.
-Run after grid_characteristics.py:  python risk_checks.py
+Inputs: work/grid/{month}-paths.pkl (miso_ftr.network.characteristics), work/monthly/{month}-awards.pkl
+and work/monthly/{month}-mcc.pkl (miso_ftr.data.panel). Outputs go to work/riskcheck/ and research/.
+Run after miso_ftr.network.characteristics:  python -m miso_ftr.portfolio.downside
 """
 import numpy as np
 import pandas as pd
 
-from build_panel import ROOT, TABLES, WORK
-from pricing import MONTHS, KEY, infer
+from miso_ftr.data.panel import ROOT, TABLES, WORK
+from miso_ftr.pricing.factors import MONTHS, KEY, infer
 from run_analysis import peak_mask
 
 GRID = ROOT / 'work/grid'

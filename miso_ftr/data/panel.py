@@ -12,7 +12,7 @@ from openpyxl import load_workbook
 
 from run_analysis import peak_mask
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / 'work/monthly'
 TABLES = ROOT / 'research'
 HOURS = [f'HE{i}' for i in range(1, 25)]

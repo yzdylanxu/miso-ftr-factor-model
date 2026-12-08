@@ -1,6 +1,6 @@
 
 ====================================================================================================
-E1 run: mode=dev, 48 delivery months 2021-01..2024-12, output /Users/shuchenhe/Desktop/MIT_Class/Power_System_S09/factor_model/agents/experiments/E1v2-linked-auction
+E1 run: mode=dev, 48 delivery months 2021-01..2024-12, output ./agents/experiments/E1v2-linked-auction
 ====================================================================================================
 2025 lock check passed (load_awards(2025-01) raised HoldoutLocked: 2025-01 is in the locked 2025 holdout)
 frozen dev name table sha256 9d66e1ac5b795320c263cdb516ac05775160ae018fc5f7d39cca810376d9dc06 (work/agents/E1/names_frozen_dev.csv, frozen_name_table.sha256)
@@ -335,5 +335,5 @@ Selection note: keeping paths present in >= 24 months uses future path presence 
 figures written: ['G1_profit_by_group.png', 'G2_quintile_share_of_price.png', 'G3_listing_shares.png', 'G4_waterfall_2024-06_peak.png']
 
 ====================================================================================================
-DONE in 0.5 min; result.json written to /Users/shuchenhe/Desktop/MIT_Class/Power_System_S09/factor_model/agents/experiments/E1v2-linked-auction/result.json
+DONE in 0.5 min; result.json written to ./agents/experiments/E1v2-linked-auction/result.json
 ====================================================================================================

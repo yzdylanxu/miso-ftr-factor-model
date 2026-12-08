@@ -2,7 +2,7 @@
 import pandas as pd
 import numpy as np
 from pathlib import Path
-from pricing import infer
+from miso_ftr.pricing.factors import infer
 D=Path(__file__).resolve().parent
 E=D/'evidence'
 T=Path('poster/data')

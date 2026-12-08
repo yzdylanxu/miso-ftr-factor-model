@@ -1,6 +1,6 @@
 from pathlib import Path
 import numpy as np,pandas as pd
-from grid_pricing import OUT,MONTHS,KEY,SPECS,batch_fit,infer
+from miso_ftr.pricing.comparison import OUT,MONTHS,KEY,SPECS,batch_fit,infer
 D=Path(__file__).resolve().parent
 assert len(set(MONTHS))==60 and MONTHS[47]=='2024-12'
 f=pd.read_pickle(OUT/'factors.pkl')

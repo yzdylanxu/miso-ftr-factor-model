@@ -3,9 +3,9 @@ import numpy as np
 import pandas as pd
 from sklearn.utils.extmath import randomized_svd
 
-from build_panel import ROOT, TABLES, report
-from pricing import MONTHS
-from rolling_factors import ALPHA, REFERENCE, align, load_month, training_data, fit_exposures
+from miso_ftr.data.panel import ROOT, TABLES, report
+from miso_ftr.pricing.factors import MONTHS
+from miso_ftr.network.rolling import ALPHA, REFERENCE, align, load_month, training_data, fit_exposures
 
 OUT = ROOT / 'work/grid'
 RANKS = (1, 2, 3, 5, 8, 10)

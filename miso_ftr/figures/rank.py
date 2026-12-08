@@ -1,9 +1,9 @@
 """Summarize rolling stability and show compression and matched rank results."""
-from pricing_figures import plt, save, TEAL, GRAY, INK, ORANGE
+from miso_ftr.figures.pricing import plt, save, TEAL, GRAY, INK, ORANGE
 import numpy as np
 import pandas as pd
-from build_panel import TABLES
-from grid_experiment import RANKS
+from miso_ftr.data.panel import TABLES
+from miso_ftr.network.rank import RANKS
 
 
 def summarize():

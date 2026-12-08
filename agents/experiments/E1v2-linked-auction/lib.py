@@ -27,7 +27,7 @@ from scipy import sparse, stats as sps
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from agents import data_access as da  # noqa: E402
-import pricing  # noqa: E402  (repo-root module: fold(), hac_fit(), MONTHS calendar)
+from miso_ftr.pricing import factors as pricing  # noqa: E402  (shared pricing module: fold(), hac_fit(), MONTHS calendar)
 
 CLASSES = ('Peak', 'Off-peak')
 GROUPS = ['L-pers', 'L-reg', 'L-spor', 'U-seen', 'N-fam', 'N-dev', 'L-new']   # the 7 constraint groups

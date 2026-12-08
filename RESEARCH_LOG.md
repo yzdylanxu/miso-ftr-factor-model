@@ -241,3 +241,9 @@ Read the course guide, original proposal and walkthrough. Reviewed the pipeline 
 Ran six three-bus DC dispatch LPs with and without the tie. At a 50 MW A–B rating, both topologies dispatch 50 MW at each generator. A 1 MW relaxation saves $50 versus $150, verified by finite differences. Timed three rolling box fits and 112 LP calls on Apple M1 Pro. Replayed the 5,496-path comparison, then reoptimized the minimum-risk characteristic portfolio in all 96 class-months, preserving day alignment or independently permuting each path three times. Average realized CVaR rises by $0.155/MWh with permutations (paired t 3.149). After excluding 2022, both realized losses and profit rise. The two designs set their own minimum limits. This is an exploratory test of dependence, not proof of implementable gains.
 
 Commands, timing outputs, report evidence and sample definitions are in report/Submission/README.md. The existing 20 tests passed. GitHub was private at the permission check. No upload, visibility change, or course submission was made.
+
+## 2026-12-08 · Public release preparation
+
+Integrated Shuchen He's agent-factor-model through 0cf7bef. All eight linked-auction evidence files match the report snapshots byte for byte. The separate alpha.csv is a poster reference. E3 remains exploratory. The report's samples, division of labor and 2025 lock are unchanged.
+
+Moved twelve active modules into miso_ftr by research stage. Kept the v0.1 scripts and results in place. See docs/reproduction.md for the new commands. Release checks use make check, Python module report.Submission.figures and scripts/build_poster.py in a clean export, followed by latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex in report/Submission. These checks exercise saved estimates without refitting the raw market data.

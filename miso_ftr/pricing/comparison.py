@@ -1,13 +1,13 @@
-"""Paired path regressions, matching endpoint exclusions in pricing.py."""
+"""Paired path regressions, matching endpoint exclusions in miso_ftr.pricing.factors."""
 import numpy as np
 import pandas as pd
 from scipy.linalg import orthogonal_procrustes
 from scipy import stats
 
-from build_panel import TABLES, WORK
-from pricing import CACHE, MONTHS, PAIRS, KEY, fold, infer
-from grid_experiment import OUT, RANKS
-from grid_characteristics import TRIO, EXTRA
+from miso_ftr.data.panel import TABLES, WORK
+from miso_ftr.pricing.factors import CACHE, MONTHS, PAIRS, KEY, fold, infer
+from miso_ftr.network.rank import OUT, RANKS
+from miso_ftr.network.characteristics import TRIO, EXTRA
 
 BASES = ['physical','stable','statistical']
 COMPRESSED = ['svd_'+n for n in TRIO]

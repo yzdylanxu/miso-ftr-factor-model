@@ -1,8 +1,8 @@
 import unittest
 import numpy as np
 
-import cvar_portfolio as cp
-from risk_checks import spread
+from miso_ftr.portfolio import cvar as cp
+from miso_ftr.portfolio.downside import spread
 
 
 class RiskPortfolio(unittest.TestCase):

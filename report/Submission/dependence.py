@@ -1,7 +1,7 @@
 """Stress test the historical joint distribution. Run from repository root."""
 from pathlib import Path
-import cvar_portfolio as cp
-from pricing import infer
+from miso_ftr.portfolio import cvar as cp
+from miso_ftr.pricing.factors import infer
 import numpy as np,pandas as pd
 D=Path(__file__).resolve().parent
 rng=np.random.default_rng(1509)

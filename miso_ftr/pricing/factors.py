@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from build_panel import WORK, ROOT, TABLES
+from miso_ftr.data.panel import WORK, ROOT, TABLES
 
 MONTHS = pd.period_range('2021-01', '2025-12', freq='M').astype(str).tolist()
 KEY = ['Class', 'Source', 'Sink']

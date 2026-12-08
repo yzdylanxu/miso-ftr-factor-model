@@ -25,7 +25,7 @@ from scipy import sparse, stats as sps
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from agents import data_access as da  # noqa: E402
-import pricing  # noqa: E402  (repo-root module: fold(), PAIRS, hac_fit(), MONTHS calendar)
+from miso_ftr.pricing import factors as pricing  # noqa: E402  (shared pricing module: fold(), PAIRS, hac_fit(), MONTHS calendar)
 
 CLASSES = ('Peak', 'Off-peak')
 GROUP_NAMES = ('LISTED', 'OMIT-RECENT', 'OMIT-OLD')

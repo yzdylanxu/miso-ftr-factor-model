@@ -3,8 +3,8 @@ from pathlib import Path
 from time import perf_counter
 import numpy as np,pandas as pd,scipy,platform
 from scipy.optimize import linprog
-import cvar_portfolio as cp
-from rolling_factors import training_data,fit_exposures
+from miso_ftr.portfolio import cvar as cp
+from miso_ftr.network.rolling import training_data,fit_exposures
 D=Path(__file__).resolve().parent
 print(platform.machine(),platform.python_version(),np.__version__,scipy.__version__,flush=True)
 def dispatch(mesh,cap):
@@ -31,7 +31,7 @@ for mo in ['2021-01','2023-06','2025-12']:
     rows.append([mo,len(nodes),len(ids),X.shape[0],np.sum(abs(b)==1),e,dt]);print(rows[-1],flush=True)
     del r,b,X,Y
 pd.DataFrame(rows,columns='month nodes ids hours active kkt seconds'.split()).to_csv(D/'qp_times.csv',index=False)
-from rolling_factors import load_month
+from miso_ftr.network.rolling import load_month
 load_month.cache_clear()
 betas=pd.read_csv('research/cvar-coefficients.csv');target=pd.read_csv('research/cvar-monthly.csv')
 old=cp.solve;rows=[]

@@ -8,7 +8,7 @@ from scipy import sparse
 from scipy.linalg import cho_factor, cho_solve, orthogonal_procrustes
 from sklearn.utils.extmath import randomized_svd
 
-from build_panel import WORK, TABLES
+from miso_ftr.data.panel import WORK, TABLES
 
 REFERENCE = 'INDIANA.HUB'
 ALPHA = 10000.0

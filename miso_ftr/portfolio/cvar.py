@@ -20,16 +20,16 @@ L sweeps from the minimum attainable CVaR (theta = 0) to the CVaR of the unconst
 mean-maximizing portfolio (theta = 1). Realized performance uses the delivery month's
 contractual target profit. Universe: the N most-awarded paths of each month and class, which
 is known only after the auction (retrospective, price-taking assumption).
-Run after risk_checks.py:  python cvar_portfolio.py
+Run after miso_ftr.portfolio.downside:  python -m miso_ftr.portfolio.cvar
 """
 import numpy as np
 import pandas as pd
 from scipy import sparse
 from scipy.optimize import linprog
 
-from build_panel import ROOT, TABLES
-from pricing import MONTHS, infer
-from risk_checks import OUT as RISK, mcc, window
+from miso_ftr.data.panel import ROOT, TABLES
+from miso_ftr.pricing.factors import MONTHS, infer
+from miso_ftr.portfolio.downside import OUT as RISK, mcc, window
 from run_analysis import peak_mask
 
 ALPHA = 0.95          # CVaR level: mean of the worst 5% of scenario days
@@ -206,7 +206,7 @@ def summarize(monthly):
 
 
 def figure():
-    from pricing_figures import plt, save, TEAL, GRAY, INK, ORANGE
+    from miso_ftr.figures.pricing import plt, save, TEAL, GRAY, INK, ORANGE
     table = pd.read_csv(TABLES / 'cvar-frontier.csv').query("sample == '2022-2025'").set_index('portfolio')
     fig, ax = plt.subplots(figsize=(8.6, 5.2), layout='constrained')
     for model, label, color in [('premium', 'Premium model', TEAL), ('naive', 'Historical mean', ORANGE)]:

@@ -117,7 +117,7 @@ Not opened in full (only abstract or excerpt seen): Opgrand 2022, Olmstead, Lesl
 | Line-row branch match share | 0.464–0.547; marginal-cost-weighted 0.48–0.70 | `match_out.txt` |
 | Direction vs Flow sign (2022-03) | To-From 369/369 negative; From-To 741 of 759 positive | `match_out.txt` |
 
-All paths relative to `/Users/shuchenhe/Desktop/MIT_Class/Power_System_S09/factor_model/`.
+All paths relative to `./`.
 
 ## 8. Standing-rule compliance and limits
 
