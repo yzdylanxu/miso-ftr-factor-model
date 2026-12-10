@@ -25,7 +25,7 @@ Midcontinent Independent System Operator, \href{https://www.misoenergy.org/marke
 \href{https://docs.misoenergy.org/marketreports/20230424_da_expost_lmp.csv}{\nolinkurl{https://docs.misoenergy.org/marketreports/20230424_da_expost_lmp.csv}}\par
 \href{https://docs.misoenergy.org/marketreports/20230425_da_expost_lmp.csv}{\nolinkurl{https://docs.misoenergy.org/marketreports/20230425_da_expost_lmp.csv}}\par}
 
-\lead{Project repository.}\repo. The manifest records coverage, sizes and SHA-256 hashes. The supplementary April manifest records the two daily inputs. The linked-auction estimates use the \href{https://github.com/yzdylanxu/miso-ftr-factor-model/tree/0cf7bef815b0122a0aaf49db779ca690a80dd590/agents/experiments/E1v2-linked-auction}{revised matching experiment} on the team’s development branch. Appendix B distinguishes those results from the earlier matching rule on the main branch.
+\lead{Project repository.}\repo. The manifest records coverage, sizes and SHA-256 hashes. The supplementary April manifest records the two daily inputs. The linked-auction estimates use the \href{https://github.com/yzdylanxu/miso-ftr-factor-model/tree/main/agents/experiments/E1v2-linked-auction}{revised matching experiment}. Appendix B.1 uses the earlier matching rule.
 
 \sheet{appendixA}
 \appendix
@@ -51,7 +51,7 @@ The six dispatch calls took 0.6--4.0 milliseconds including the first call. Thre
 \sheet{appendixB}
 \section{Supplementary tests and evidence}
 \subsection{A separate test using the previous auction list}
-The accounting split uses the current auction list. We also test whether an earlier list identifies profitable exposures. Multiply each path sensitivity by its constraint's trailing class-average shadow price. Sum within three groups defined by the previous auction's listed families, unlisted constraints active in the last three estimation months, and other unlisted constraints. Within each class-month we regress profit on these sums, a constant and the current clearing price per hour, weighting by awarded MW and capping variables at the first and 99th percentiles.
+The accounting split uses the current auction list and the code dictionary. This test predates the dictionary and uses the earlier direct-link list. It asks whether exposure measured before the auction identifies profitable paths. Multiply each path sensitivity by its constraint's trailing class-average shadow price. Sum within three groups defined by the previous auction's listed families, unlisted constraints active in the last three estimation months, and other unlisted constraints. Within each class-month we regress profit on these sums, a constant and the current clearing price per hour, weighting by awarded MW and capping variables at the first and 99th percentiles.
 
 The contrast between recently omitted and listed slopes averages 0.095 in 2021--24 ($t=1.09$), failing the prespecified $t\ge2.5$ hurdle. It is 0.264 in 2025 ($t=2.00$, $p=0.070$). The contrast measures profit per dollar of historical exposure. The twelve-month estimate is imprecise, and only this experiment family reserved 2025. Applying lagged slopes in 2022--25 produces a forecast $R^2$ of $-0.0166$ versus the expanding class mean, compared with $-0.0146$ for price alone. This result limits claims about predictability even with clearing information.
 

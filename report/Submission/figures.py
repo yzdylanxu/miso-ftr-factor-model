@@ -19,12 +19,18 @@ for k,c,shift,n in [('real',A,-.18,'Grid map'),('shuffle_area',G,.18,'Shuffled')
  for i,z in enumerate(v):a.text(i+shift,z+.036 if z>0 else .035,f'{z:.3f}',ha='center',size=7.9)
 a.axhline(0,lw=.7,color=N);a.set(xticks=[0,1],xticklabels=['Locations','Whole areas'],ylim=(-.12,1.18),yticks=[0,.5,1],ylabel='Held-out R²');a.legend(ncol=2,loc='lower left',bbox_to_anchor=(-.02,1.005),frameon=False,borderaxespad=0,fontsize=7.7,handlelength=1)
 g=pd.read_csv(E/'A2_group_dollars_with_U_split.csv').set_index('group').dollars_M
-v=[g.filter(regex='^U-').sum(),g.filter(regex='^L-(?!new)').sum(),g['L-new']+g['N-fam'],g.M]
-assert abs(sum(v)-g.Total)<1e-6
-b.set_title('B   Target profit ($ millions)',loc='left',pad=18)
-b.barh([3,2,1,0],v,color=[A,O,A,G],height=.59);b.axvline(0,color=N,lw=.65);b.set(yticks=[3,2,1,0],yticklabels=['Unlisted¹','Listed¹','New IDs','Residual'],xticks=[-150,0,150],xlim=(-238,285))
-for y,z in zip([3,2,1,0],v):b.text(z+(7 if z>0 else -7),y,f'{z:+.1f}',va='center',ha='left' if z>0 else 'right',fontsize=8)
-b.text(0,1.038,'¹ Bound in the prior window',transform=b.transAxes,fontsize=7.8)
+st=pd.read_csv(E/'seen_vs_unseen_stats.csv').set_index('item')
+seen=g.filter(regex='^[LU]-(?!new)').sum();new_ids=g['L-new']+g['N-fam'];outside=g.M
+assert abs(seen+new_ids+outside-g.Total)<1e-6 and abs(seen-st.loc['seen','dollars_M'])<1e-6 and abs(new_ids+outside-st.loc['unseen','dollars_M'])<1e-6
+b.set_title('B   Target profit, 2021–24 ($M)',loc='left',pad=18)
+b.barh(1,seen,color=G,height=.55)
+b.barh(0,new_ids,color='#e3a37f',height=.55);b.barh(0,outside,left=new_ids,color=O,height=.55)
+b.text(new_ids/2,0,'New\nIDs',ha='center',va='center',fontsize=6.4,linespacing=.9,color=N)
+b.text(new_ids+outside/2,0,'Outside the map',ha='center',va='center',fontsize=7.2,color='white')
+for y,k in [(1,'seen'),(0,'unseen')]:
+ z=st.loc[k];b.text(z.dollars_M+6,y,f"{z.dollars_M:.1f}  ({z.share_of_total:.0%}, t={z.nw_t:.1f})",va='center',ha='left',fontsize=7.8)
+b.axvline(0,color=N,lw=.65);b.set(yticks=[1,0],yticklabels=['Seen¹','Unseen'],xticks=[0,100,200],xlim=(0,285),ylim=(-.6,1.6))
+b.text(0,1.038,'¹ Bound in DA in the trailing 12-month window',transform=b.transAxes,fontsize=7.8)
 save(f,'map')
 v=pd.read_csv(T/'cvar-frontier.csv').query("sample=='2022-2025'").set_index('portfolio')
 d=pd.read_csv(D/'dependence.csv')

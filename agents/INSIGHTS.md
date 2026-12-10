@@ -201,3 +201,15 @@ Details: `agents/experiments/E1v2-linked-auction/notes.md`.
 **Story.** What history shows is priced about right. The money is in network events the past 12 months do not contain.
 
 Details: `agents/experiments/E1v2-linked-auction/notes.md` §8.
+
+## I19. Shuffled-B placebo: the map is needed for the pattern, not for the headline split (2026-12-07)
+`shuffle_placebo.py` reruns the group dollars with B's node columns shuffled (within utility area, and across all nodes; 5 draws each). Groups, prices and awards are unchanged, so total profit stays $199.6M and only its split moves. The real run reproduces `A2_group_monthly_with_U_split.csv`. Table: `tables/P_shuffle_summary.csv`.
+
+**What needs the real map.**
+- Auction charge attributed: 95.4% with the real map; −11% to +9% shuffled across all nodes; 14% to 30% shuffled within area.
+- DA payoff reproduced: 80.7% real; −5% to +27% shuffled.
+- The listed/unlisted mirror (−153 / +196): shuffled, listed is −50 to +56 and unlisted −25 to +53, with no consistent pattern.
+
+**What a scrambled map reproduces too (a tautology risk).** Pooled seen dollars land near zero (−48 to +37), and "unseen" (L-new + N-fam + M) takes most of the profit (+162 to +247). With a random map every constraint's attributed dollars are noise, so M absorbs the total. "Seen nets ~0, unseen takes ~80%" is therefore not evidence on its own.
+
+**What carries the claim.** With the real map, seen constraints carry most of the charge and payoff: the residuals are small (payoff 142 against 540–770 shuffled; charge 24 against 380–590). Yet they net only +$42.7M. M is a small residual concentrated on devices with no history, not the large difference of two big numbers that a random map leaves.
