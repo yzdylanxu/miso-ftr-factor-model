@@ -16,8 +16,8 @@ from miso_ftr.figures.pricing import plt, INK, GRAY, TEAL, ORANGE
 DATA = ROOT / 'poster/data'
 FIG = ROOT / 'poster/figures'
 R = ROOT / 'research'
-E1 = ROOT / 'agents/experiments/E1-constraint-excess'
-E2 = ROOT / 'agents/experiments/E2-network-factor-model'
+E1 = ROOT / 'research/experiments/E1-constraint-excess'
+E2 = ROOT / 'research/experiments/E2-network-factor-model'
 BLUE = '#46769e'
 plt.rcParams.update({'font.size': 13, 'axes.spines.top': False, 'axes.spines.right': False,
                      'axes.spines.left': False, 'axes.spines.bottom': False,

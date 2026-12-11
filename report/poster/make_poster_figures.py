@@ -1,4 +1,4 @@
-"""Figures for the 24x36 in poster. Reads saved tables in agents/experiments/E1v2-linked-auction/tables/; the
+"""Figures for the 24x36 in poster. Reads saved tables in research/experiments/E1v2-linked-auction/tables/; the
 held-out scatter (fig_heldout.pdf) recomputes one class-month exactly as fit_errors.py does and saves its points.
 
     OMP_NUM_THREADS=4 .venv/bin/python report/poster/make_poster_figures.py
@@ -13,7 +13,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-EXP = ROOT / 'agents/experiments/E1v2-linked-auction'
+EXP = ROOT / 'research/experiments/E1v2-linked-auction'
 T = EXP / 'tables'
 OUT = Path(__file__).resolve().parent / 'figures'
 OUT.mkdir(exist_ok=True)
@@ -60,7 +60,7 @@ if not pts.exists():
     from lib import da, HUB
     assert not da.unlocked()
     m = [x for x in da.delivery_months() if str(x) == '2022-06'][0]
-    stats = pickle.load(open(da.ROOT / 'work/agents/E1/month_stats.pkl', 'rb'))
+    stats = pickle.load(open(da.ROOT / 'work/experiments/E1/month_stats.pkl', 'rb'))
     ctx = lib.month_context(m, stats, lib.NameBook().asof(m))
     allnodes = np.asarray(ctx['nodes'])
     area = np.array([n.split('.')[0] for n in allnodes])

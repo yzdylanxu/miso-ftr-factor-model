@@ -12,7 +12,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(ROOT, Path(__file__).resolve().parents[1])
 
     def test_linked_auction_evidence(self):
-        tables = ROOT / "agents/experiments/E1v2-linked-auction/tables"
+        tables = ROOT / "research/experiments/E1v2-linked-auction/tables"
         evidence = ROOT / "report/Submission/evidence"
         # alpha.csv comes from the earlier poster regressions.
         snapshots = sorted(p for p in evidence.glob("*.csv") if p.name != "alpha.csv")

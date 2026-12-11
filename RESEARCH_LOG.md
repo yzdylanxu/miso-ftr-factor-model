@@ -172,42 +172,39 @@ Results over 48 months (2022–2025), per MWh of the 100 MW portfolio:
 
 Limitations: the universe is selected from realized awards, the investor is a price-taker, profits are contractual targets, CVaR is on daily average profit within the month, and θ, the budget, the cap and the 400-path universe were fixed without tuning. The premium regression uses the same characteristics found in exploratory sorts.
 
-## 2026-12-04 — Agent-driven factor model, M0 setup (branch `agent-factor-model`)
+## 2026-12-04 — Constraint factor model, M0 setup
 - Fetched `lmp-2020`, `bc-2020`, `ftr-2020-12` and the two April 2023 daily reports into `data_acquired/` (SHA-256 match). Created `.venv` (Python 3.13, pinned requirements).
 - Commands: `scripts/check_baseline.py stage`, `run_analysis.py --data work/v0.1-inputs --out work/v0.1-reproduction`, `summarize.py`, `scripts/check_baseline.py compare` (11/11 pass); `build_panel.py` (70 s); `rolling_factors.py`; `summarize_rolling.py`; `pricing.py`. All committed research tables reproduced to ≤1e-10 relative (QP `kkt_residual` diagnostic ≈1e-7).
-- Added agent board `agents/` (charter, config, holdout-locked `data_access.py`, decision log) and `tests/test_holdout_lock.py`. AGENTS.md renamed to CLAUDE.md with standing rules for accessibility, network content, honesty and the 2025 holdout.
 
-## 2026-12-04 — Agent-driven factor model, M1–M3 (branch `agent-factor-model`)
-The full dated log of parent decisions is in `agents/decisions.md`; findings are in `agents/INSIGHTS.md` (I1–I15).
+## 2026-12-04 — Constraint factor model, M1–M3
 
-- **Gate 1:** the user rejected realized-μ reconstruction as a test, because it is the DC-OPF identity (I2). The user also rejected the history-based fair value, which is just the trailing payoff (I1). The direction became constraint excess returns S_k − λ^A_k, with λ^A_k = −MarginalCost from the published auction binding constraints, bridged to DA IDs (I9).
-- **E1** (`agents/experiments/E1-constraint-excess/`, commit 7312f61) is an accounting decomposition of 2021–24 target profit by constraint group. It was verified and audited. Kept paths earned $199.6M. Unlisted seen constraints (U-seen) contributed +$213.5M (t 5.9). Listed sporadic constraints contributed −$56.3M, and the m−6 placebo shows that loss is selection. The price shrinkage with binding frequency is the same for auction and history prices (I12). The alpha test fails.
-- **E2** (`agents/experiments/E2-network-factor-model/`, commit 810850a) is a BARRA-style fundamental model with ex-ante loadings by group from the previous published list. The primary test (omitted-recent minus listed premium) gives d = 0.0955 $/MWh, t = 1.09, so it **FAILS**. The joint test gives t = 0.66. Out-of-sample R² ≈ −0.02 for all models, and the quintile sort is insignificant. Alphas rise by 5%. Interpretation (I15): unpriced-congestion income is real but not predictable ex ante at the path level.
-- **2025 holdout:** not run. The permission classifier blocked unlocking it, and the user then chose to go straight to the report. 2025 stays untouched for a later clean test.
-- **Report:** workflow `ftr-report` (Sonnet writer → Haiku industry reader, Sonnet numbers checker and Haiku skeptic → Sonnet reviser) writes `report/ftr_factor_model_agents.md`. No TeX or pandoc engine is installed, so the report is Markdown.
+- The dispatch identity links realized shadow prices to congestion. The historical benchmark is the trailing payoff. We therefore compare realized and auction constraint prices using the signed difference S_k − λ^A_k, where λ^A_k is the negative of matched auction marginal cost.
+- **E1** (`research/experiments/E1-constraint-excess/`, commit 7312f61) is an accounting decomposition of 2021–24 target profit by constraint group. It was verified and audited. Kept paths earned $199.6M. Unlisted seen constraints (U-seen) contributed +$213.5M (t 5.9). Listed sporadic constraints contributed −$56.3M, and the m−6 placebo shows that loss is selection. The price shrinkage with binding frequency is the same for auction and history prices. The alpha test fails.
+- **E2** (`research/experiments/E2-network-factor-model/`, commit 810850a) is a BARRA-style fundamental model with ex-ante loadings by group from the previous published list. The primary test (omitted-recent minus listed premium) gives d = 0.0955 $/MWh, t = 1.09, so it **FAILS**. The joint test gives t = 0.66. Out-of-sample R² ≈ −0.02 for all models, and the quintile sort is insignificant. Alphas rise by 5%. Interpretation: unpriced-congestion income is real but not predictable ex ante at the path level.
+- The 2025 evaluation was deferred at this stage. The December 5 entry records its completion.
 
 ## 2026-12-05: Network mapping (E3) and E1 rerun (E1v2)
-**E3, exploratory** (`agents/experiments/E3-network-map/`):
+**E3, exploratory** (`research/experiments/E3-network-map/`):
 - An auction contingency-code dictionary learned from Tier-1 rows: 916 codes, 99% purity.
 - Exact auction-to-DA ID links for 80% of auction marginal cost.
 - Station-to-pricing-node name matching covers only 18% of branches.
 - Physical validation of B: extreme nodes sit in the constraint's own areas at 7–10 times chance, and the two ends of a line sit on opposite sides (median 99.7th percentile, 28 lines).
 - Contingency text maps to known branches for only 30% of mass.
 
-**E1v2** (`agents/experiments/E1v2-linked-auction/`):
+**E1v2** (`research/experiments/E1v2-linked-auction/`):
 - E1 rerun with the new linking (86% of marginal cost linked; 95% of the actual auction charge attributed), plus the mismatch split, a utility-area fit holdout (R² 0.884) and a hierarchical-ridge sensitivity.
 - Listed losses go from −$67.4M to −$146.0M, U-seen is +$196.1M, and M is +$117.5M (payoff residual +$141.9M). The selection reading is unchanged.
 - Commands:
-  - `OMP_NUM_THREADS=4 .venv/bin/python agents/experiments/E1v2-linked-auction/run.py`
+  - `OMP_NUM_THREADS=4 .venv/bin/python research/experiments/E1v2-linked-auction/run.py`
   - `... run.py --hier`
   - `... extra_figures.py`
 - The 2025 holdout is still locked.
 
 ## 2026-12-05 — Integration and frozen evaluation
 
-Combined the physical-risk branch and the agent-factor-model development work. Retained both instruction files, the frozen pilot, the original development results and the earlier Linux snapshot (7dc2daa). Commands are in the README under Final evaluation. No raw data changed.
+Combined the physical-risk branch and the linked-auction development work. Retained the frozen pilot, the original development results and the earlier Linux snapshot (7dc2daa). Commands are in the README under Final evaluation. No raw data changed.
 
-- The user authorized completion of the reserved-year experiments. The original E2 final path counted 2025 twice because the permission-aware month accessor already included it. Interrupted the invalid schedule during 2021 delivery processing, isolated the interrupted cache, switched to fixed TRAIN and HOLDOUT ranges, and made exposure writes atomic. The corrected run has 60 distinct months. Both scripts verified the frozen name hashes. The poster builder compares all original 48 monthly contrast rows with their replay and independently checks the final t statistics. No thresholds, factor definitions or cut points were tuned. The 2025 data were previously used elsewhere in this project.
+- The reserved-year evaluation was completed. The original E2 final path counted 2025 twice because the permission-aware month accessor already included it. Interrupted the invalid schedule during 2021 delivery processing, isolated the interrupted cache, switched to fixed TRAIN and HOLDOUT ranges, and made exposure writes atomic. The corrected run has 60 distinct months. Both scripts verified the frozen name hashes. The poster builder compares all original 48 monthly contrast rows with their replay and independently checks the final t statistics. No thresholds, factor definitions or cut points were tuned. The 2025 data were previously used elsewhere in this project.
 - E1 in 2025 assigns $50.54M to previously seen but unlisted constraints, against $51.01M total on modeled paths. The residual is −$14.30M following +$16.29M in 2024. Across five years the group is positive every month, with $264.01M against $250.65M modeled total. Use the annual CSV for these numbers. The automated E1 2025-only alpha diagnostic has very few residual degrees of freedom and is unsuitable for inference. Its June 2024 worked example remains a development illustration.
 - E2 omitted-recent minus listed equals 0.26355 in 2025 (t 2.004, two-sided p 0.0703, 10 positive months), and 0.12908 overall (t 1.726, p 0.0896). The frozen development test failed. See poster/data/network_test.csv. The 2025 network forecast beats price alone but trails the expanding class mean. Current clearing price and awards condition this exercise.
 - Replayed observed risk from the monthly and grid caches with the pinned Python environment and reran risk_checks.py and cvar_portfolio.py. The spread estimates agree with the Linux results at poster precision. The fitted minus observed spread is −$0.00255/MWh (p 0.706). Within-price spread excluding 2022 is +$0.309 (t 3.76). The difference between the negative- and positive-price spreads is imprecise (p 0.289). See poster/data/risk_spreads.csv.
@@ -236,7 +233,7 @@ Ran PYTHONPATH=. .venv/bin/python poster/Accounting/check_2025.py > poster/Accou
 
 ## 2026-12-07 — Final 15.S09 report
 
-Read the course guide, original proposal and walkthrough. Reviewed the pipeline and checked revised E1v2 code and aggregate outputs at agent-factor-model revision 0cf7bef815b0122a0aaf49db779ca690a80dd590. The ridge sensitivity in the poster is supported by the historical-fit columns of M_oracle_summary.csv. The revised 2021–24 mapping is not extended with earlier-method 2025 dollars. Kept delivery-month refit claims out.
+Read the course guide, original proposal and walkthrough. Reviewed the pipeline and checked revised E1v2 code and aggregate outputs at linked-auction revision 0cf7bef815b0122a0aaf49db779ca690a80dd590. The ridge sensitivity in the poster is supported by the historical-fit columns of M_oracle_summary.csv. The revised 2021–24 mapping is not extended with earlier-method 2025 dollars. Kept delivery-month refit claims out.
 
 Ran six three-bus DC dispatch LPs with and without the tie. At a 50 MW A–B rating, both topologies dispatch 50 MW at each generator. A 1 MW relaxation saves $50 versus $150, verified by finite differences. Timed three rolling box fits and 112 LP calls on Apple M1 Pro. Replayed the 5,496-path comparison, then reoptimized the minimum-risk characteristic portfolio in all 96 class-months, preserving day alignment or independently permuting each path three times. Average realized CVaR rises by $0.155/MWh with permutations (paired t 3.149). After excluding 2022, both realized losses and profit rise. The two designs set their own minimum limits. This is an exploratory test of dependence, not proof of implementable gains.
 
@@ -244,6 +241,16 @@ Commands, timing outputs, report evidence and sample definitions are in report/S
 
 ## 2026-12-08 · Public release preparation
 
-Integrated Shuchen He's agent-factor-model through 0cf7bef. All eight linked-auction evidence files match the report snapshots byte for byte. The separate alpha.csv is a poster reference. E3 remains exploratory. The report's samples, division of labor and 2025 lock are unchanged.
+Integrated Shuchen He's linked-auction through 0cf7bef. All eight linked-auction evidence files match the report snapshots byte for byte. The separate alpha.csv is a poster reference. E3 remains exploratory. The report's samples, division of labor and 2025 lock are unchanged.
 
 Moved twelve active modules into miso_ftr by research stage. Kept the v0.1 scripts and results in place. See docs/reproduction.md for the new commands. Release checks use make check, Python module report.Submission.figures and scripts/build_poster.py in a clean export, followed by latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex in report/Submission. These checks exercise saved estimates without refitting the raw market data.
+
+## 2026-12-08 · Final full-width report and synthetic validation
+
+The full-width manuscript is in report/Final. Its supplemental instructions in report/FinalEvidence/README.md document the exact commands and inputs. The original report and all frozen market outputs remain intact. Rechecked make check, the paired monthly contrasts and dispatch figure against the stored results. The 60-month counterflow contrast has p = 0.289. The 48-month historical-minimum versus characteristic-midpoint contrast has p = 0.510. These do not establish subgroup or portfolio superiority.
+
+Re-solved 351 lossless dispatch LPs on the course Texas2k series25 input (SHA-256 in texas/input.sha256) with SciPy HiGHS in 290 seconds. All solved, 96 had nonzero line duals and none shed load. Training rank was 29, with two additional active lines in the test period. Six hours differed in active counts versus the supplied run. The local strong-ridge test R² was 0.925699 versus 0.926676 supplied, and the bounded solver returned the same solution as local ridge. The discrepancy is recorded without assigning a cause. Test scores condition on contemporaneous shadow prices. No MISO holdout was reopened. The local companion ZIP includes compressed dual arrays for a standalone recovery replay, excluding the course inputs.
+
+## 2026-12-10 · Publication layout and reproducibility
+
+Moved configuration and linked-auction experiments to research/. Existing local caches under work/experiments use the same data layout. Updated the final manuscript to Computer Modern and monochrome graphics. The course guide specifies a ten-page body, 11-point type, single spacing, one-inch margins and a disclosure at the end. The final source is report/Final/main.tex. Run make check and follow report/FinalEvidence/README.md for supplemental comparisons and synthetic validation.

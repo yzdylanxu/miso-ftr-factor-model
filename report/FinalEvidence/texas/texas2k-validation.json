@@ -1,0 +1,15 @@
+{
+  "hours": 351,
+  "shed_hours_dropped": 0,
+  "train_hours": 263,
+  "test_hours": 88,
+  "congested_share": 0.27350427350427353,
+  "lines_ever_binding": 31,
+  "lines_binding_in_train": 29,
+  "design_rank": 29,
+  "unseen_in_test": 2,
+  "identity_max_error": 9.12227404781925e-08,
+  "unseen_share_of_test_congestion": 0.004171170008644767,
+  "max_abs_true_sensitivity": 0.6934873661214099,
+  "share_true_above_one": 0.0
+}

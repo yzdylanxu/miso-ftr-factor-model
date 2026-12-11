@@ -5,7 +5,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from pathlib import Path
 R=str(Path(__file__).resolve().parents[1])+'/'
-T=R+'agents/experiments/E1v2-linked-auction/tables/'
+T=R+'research/experiments/E1v2-linked-auction/tables/'
 O=R+'report/figures_e1/'
 INK, MUTED, GRID = '#191919', '#666666', '#e7e7e7'
 COL = {'L-pers': '#1757ac', 'L-reg': '#257de0', 'L-spor': '#84b9f3', 'L-new': '#6a4ce2', 'U-seen': '#f47230',
@@ -115,4 +115,4 @@ fig.suptitle('Constraint terms and mismatch, 2024-06 Peak: top 3 paths by MW',x=
 fig.tight_layout(rect=(0,0,1,0.98)); fig.savefig(O+'G4_waterfall_2024-06_peak.png',dpi=150); plt.close(fig)
 
 import shutil
-shutil.copy(R+'agents/experiments/E1v2-linked-auction/figures/L2_mismatch_split.png', O+'L2_mismatch_split.png')
+shutil.copy(R+'research/experiments/E1v2-linked-auction/figures/L2_mismatch_split.png', O+'L2_mismatch_split.png')

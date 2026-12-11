@@ -3,7 +3,7 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'agents'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'research'))
 import data_access as da
 
 
