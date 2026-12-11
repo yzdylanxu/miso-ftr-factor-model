@@ -594,7 +594,7 @@ These statements describe 2021--2024 realized outcomes. None is a forecast.
 \end{description}
 
 \section{Headline numbers and their sources}
-Paths are relative to \texttt{agents/experiments/E1v2-linked-auction/} unless noted. v1 is \texttt{agents/experiments/E1-constraint-excess/}.
+Paths are relative to \texttt{research/experiments/E1v2-linked-auction/} unless noted. v1 is \texttt{research/experiments/E1-constraint-excess/}.
 
 \small
 \begin{longtable}{@{}p{6.0cm}p{2.3cm}p{6.6cm}@{}}
@@ -622,7 +622,7 @@ Rows per class-month 146 / 63 / 85 of 596 & & \texttt{tables/coverage\_by\_month
 Nomogram rows 17,387, Tier 1 14,358, other 3,029 & Section~\ref{sec:link} & \texttt{../E3-network-map/logs/step01.log} \\
 916 codes, median purity 1.0, 99\% $\ge0.8$ & & \texttt{../E3-network-map/logs/step03.log}, \texttt{notes.md} Section 2 \\
 E3 unlinked decomposition (11.7 = 9.4 + 2.3; flowgates 1.5 inside 9.4) & & \texttt{../E3-network-map/notes.md} step 5; \texttt{../E3-network-map/logs/step05.log} \\
-Nodes per window (2,199--2,363; fit check 2,168--2,294, mean 2,234) & Sections~3 and~\ref{sec:fit} & cached exposure matrices \texttt{work/agents/exposures/*.npz} (read-only check); \texttt{tables/E\_nodal\_fit.csv} (\texttt{n\_nodes}) \\
+Nodes per window (2,199--2,363; fit check 2,168--2,294, mean 2,234) & Sections~3 and~\ref{sec:fit} & cached exposure matrices \texttt{work/experiments/exposures/*.npz} (read-only check); \texttt{tables/E\_nodal\_fit.csv} (\texttt{n\_nodes}) \\
 Attributed charge \$511.9M vs \$536.4M (95.4\%) & Table~\ref{tab:charge} & \texttt{tables/A\_mismatch\_split\_by\_year\_M.csv} \\
 Mismatch split 141.9 / 24.5 & Table~\ref{tab:split} & \texttt{tables/A\_mismatch\_split\_by\_year\_M.csv} \\
 Fit check 0.973 / 0.884 / 0.704 & Section~\ref{sec:fit} & \texttt{tables/E\_summary.csv}, \texttt{tables/E\_nodal\_fit.csv} \\
@@ -636,7 +636,7 @@ Fama-MacBeth & Table~\ref{tab:fm} & \texttt{tables/D\_fama\_macbeth.csv} \\
 Path alpha test (0.370 to 0.558) & Section~\ref{sec:results} & \texttt{tables/F\_alpha\_summary.csv} \\
 Waterfall numbers & Figure~\ref{fig:G4} & \texttt{tables/G4\_waterfall\_data.csv} \\
 Figures~\ref{fig:L1}, \ref{fig:L2}, \ref{fig:G1}, \ref{fig:G2}, \ref{fig:G3}, \ref{fig:G4} & & drawn for this report by \texttt{report/make\_figures\_e1.py} from the saved tables above (\texttt{L1\_link\_status\_mc\_share\_by\_year.csv}, \texttt{A\_mismatch\_split\_by\_year\_M.csv}, \texttt{A\_group\_dollars\_by\_year\_M.csv}, \texttt{B\_quintiles.csv}, \texttt{C\_listing\_shares.csv}, \texttt{G4\_waterfall\_data.csv}); L2 is the copy of \texttt{figures/L2\_mismatch\_split.png} \\
-$B$ estimation recipe & Section~\ref{sec:B} & \texttt{agents/data\_access.py} (\texttt{window\_exposures}); \texttt{build\_panel.py} (\texttt{cache\_prices}, \texttt{cache\_constraints}); awards filter in \texttt{build\_panel.py}; blank IDs in \texttt{research/constraint-years.csv} \\
+$B$ estimation recipe & Section~\ref{sec:B} & \texttt{research/data\_access.py} (\texttt{window\_exposures}); \texttt{build\_panel.py} (\texttt{cache\_prices}, \texttt{cache\_constraints}); awards filter in \texttt{build\_panel.py}; blank IDs in \texttt{research/constraint-years.csv} \\
 Identity check (error $10^{-16}$) & Section 2 & \texttt{tables/identity\_check.csv} \\
 \bottomrule
 \end{longtable}

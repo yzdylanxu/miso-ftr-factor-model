@@ -1,6 +1,6 @@
 # Reproducing the MISO study
 
-Run all commands from the repository root. For the final report, also follow the [report audit and linked-auction steps](../report/Submission/README.md).
+Run all commands from the repository root. For the final report, also follow the [report audit and linked-auction steps](../report/FinalEvidence/README.md).
 
 ## Reproduce the preserved v0.1 pilot
 
@@ -171,12 +171,12 @@ Use Python 3.13 with all three pinned requirements files. First run the monthly 
 ```bash
 export VECLIB_MAXIMUM_THREADS=2 OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2
 export MPLCONFIGDIR="$PWD/work/mpl"
-.venv/bin/python agents/experiments/E1-constraint-excess/run.py
-.venv/bin/python agents/experiments/E2-network-factor-model/run.py
-FINAL_HOLDOUT=1 .venv/bin/python agents/experiments/E1-constraint-excess/run.py --final
-FINAL_HOLDOUT=1 .venv/bin/python agents/experiments/E2-network-factor-model/run.py --final
+.venv/bin/python research/experiments/E1-constraint-excess/run.py
+.venv/bin/python research/experiments/E2-network-factor-model/run.py
+FINAL_HOLDOUT=1 .venv/bin/python research/experiments/E1-constraint-excess/run.py --final
+FINAL_HOLDOUT=1 .venv/bin/python research/experiments/E2-network-factor-model/run.py --final
 .venv/bin/python scripts/build_poster.py
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-The final commands intentionally enable 2025 for one process each. E1 writes the 2025 decomposition. E2 replays 2021–24 and adds the reserved year once. See `findings.primary.holdout_2025_only` in [the final E2 result](../agents/experiments/E2-network-factor-model/final/result.json). Its primary_test.csv describes the original development thresholds. Secondary outputs have different samples and some illustrative figures retain development dates. Use [the poster tables](../poster/data/) for reconciled comparisons. The five-year grid studies already used 2025, so it is no longer a fresh test set. The [December 4 report](../report/ftr_factor_model_agents.md) is a historical development snapshot.
+The final commands intentionally enable 2025 for one process each. E1 writes the 2025 decomposition. E2 replays 2021–24 and adds the reserved year once. See `findings.primary.holdout_2025_only` in [the final E2 result](../research/experiments/E2-network-factor-model/final/result.json). Its primary_test.csv describes the original development thresholds. Secondary outputs have different samples and some illustrative figures retain development dates. Use [the poster tables](../poster/data/) for reconciled comparisons. The five-year grid studies already used 2025, so it is no longer a fresh test set.

@@ -1,0 +1,11 @@
+                                        contrast  months      mean     hac_t        p   start     end
+                    counterflow minus prevailing      60  0.503219  1.070778 0.288630 2021-01 2025-12
+                    counterflow minus prevailing      24  0.074683  0.202500 0.841306 2024-01 2025-12
+historical minimum minus characteristic midpoint      48  0.147629  0.664656 0.509519 2022-01 2025-12
+historical minimum minus characteristic midpoint      24 -0.055036 -0.299978 0.766888 2024-01 2025-12
+Reduction in mean absolute alpha model
+market           0.000000
+physical_3       0.153447
+statistical_3    0.156086
+Name: mean_abs_alpha, dtype: float64
+Active, total 2059 285807990
