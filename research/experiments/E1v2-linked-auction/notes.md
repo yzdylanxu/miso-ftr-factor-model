@@ -237,7 +237,7 @@ The penalties are a choice, not tuned.
 
 So the high fit needs the within-area geography that B estimates from DA data.
 
-Report figures come from `report/make_figures_e1.py`, which reads only the saved tables in this folder.
+Figures for the attribution paper come from `report/attribution/make_figures.py`, which reads only saved tables.
 
 ## 8. Where M comes from: oracle-B attribution and ridge-λ sweep (follow-up, 2026-12-06)
 Script `m_oracle.py`, log `logs/m_oracle.log`, 2021–24 only (lock verified). Tables:
