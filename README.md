@@ -8,7 +8,7 @@ Massachusetts Institute of Technology Â· 15.S09 Optimization of Energy Systems Â
 
 ## Research question
 
-How much of the profit on financial transmission rights (FTRs) can buyers explain using public information about transmission constraints? We study monthly auctions in the Midcontinent Independent System Operator (MISO) market. For each right, we subtract the auction charge from the contractual day-ahead congestion payment and divide by the number of covered hours. This measure excludes funding adjustments, transaction costs and collateral.
+How much of the profit on financial transmission rights (FTRs) can buyers explain using public information about transmission constraints? We study monthly auctions in the Midcontinent Independent System Operator (MISO) market. For each right, we subtract the auction charge from the contractual day-ahead congestion payment and divide by the number of covered hours. This measure excludes funding adjustments, transaction costs and collateral..
 
 ## Findings
 

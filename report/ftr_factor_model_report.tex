@@ -1,0 +1,294 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{A Power System Factor Model for MISO FTRs:\\ Current Pipeline, Data, and Results}
+\author{Status report}
+\date{December 2026}
+
+\newcommand{\MCC}{\mathrm{MCC}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note documents the current state of the empirical project in the
+\texttt{miso-ftr-factor-model} repository. Using MISO public reports for 2021--2025,
+it builds a panel of monthly (prompt-month) FTR awards and computes their gross contractual target
+profit. It then estimates how each node's congestion price responds to constraint shadow prices,
+builds low-rank ``physical'' and ``statistical'' nodal factors, and tests whether these factors
+explain path-level target profits beyond a MW-weighted market benchmark. The physical factors
+raise explained variation but neither outperform purely statistical factors nor show
+evidence of a priced premium. Section~\ref{sec:discussion} explains why this result is partly
+mechanical and proposes a more direct use of the estimated physical exposures.
+\end{abstract}
+
+%=====================================================================
+\section{Objects and notation}
+
+Index nodes by $n$, binding day-ahead (DA) constraints by $k$, hours by $h$, delivery months by
+$t$, and the time-of-use class by $c\in\{\text{Peak},\text{Off-peak}\}$. Peak is HE7--HE22 in fixed
+EST on weekdays excluding the six MISO holidays (MISO BPM-005, \S2.9.2).
+$H_{c,t}$ is the number of class hours in month $t$.
+
+\paragraph{Congestion prices.} $\MCC_{n,h}$ is the DA marginal congestion component at node $n$.
+With reference node $r=\texttt{INDIANA.HUB}$, define the reference-adjusted congestion
+\[
+C_{h,n} = \MCC_{n,h}-\MCC_{r,h}.
+\]
+$\mu_{k,h}$ is the signed DA shadow price of constraint $k$ in hour $h$ (zero when not reported).
+
+\paragraph{FTR payoff and target profit.} An obligation from source $s$ to sink $d$ in class $c$
+pays, per MW,
+\[
+Y_i = \sum_{h\in c,t}\bigl(\MCC_{d,h}-\MCC_{s,h}\bigr),
+\]
+and costs the auction clearing price $P_i$ (\$/MW for the whole product). MISO publishes nodal
+auction shadow prices $\phi_n$ with the identity $P_i=\phi_s-\phi_d$, which the code verifies on
+every award row. Target profit per MWh is
+\[
+G_i = \frac{Y_i-P_i}{H_{c,t}}.
+\]
+Percentage returns are not used because about half of the auction prices are $\le 0$. $G_i$ is a
+\emph{contractual target}, not a cash settlement: funding shortfalls, fees, collateral and
+netting are ignored.
+
+\paragraph{Nodal target profit.} For each node, define
+\[
+g_{n,t}^{c} = \frac{\sum_{h\in c,t}\MCC_{n,h}+\phi_n}{H_{c,t}}
+\quad\Longrightarrow\quad
+g_{d,t}^{c}-g_{s,t}^{c}=G_i .
+\]
+A path's profit is therefore the sink-minus-source difference of a nodal quantity, so any
+model of $g_{n,t}$ implies a model for every path.
+
+%=====================================================================
+\section{Data}
+
+All inputs are public MISO reports, recorded with source URL and SHA-256 hash in
+\texttt{DATA\_MANIFEST.csv}. Raw files are not stored in Git.
+
+\begin{center}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Report & Coverage & Files & Use \\
+\midrule
+DA LMP (quarterly ZIPs) & 2021--2025 & 20 & hourly nodal MCC \\
+DA binding constraints & 2021--2025 & 5 & hourly $\mu_{k,h}$, constraint IDs \\
+Monthly FTR auction results & 2021--2025 & 60 & awards, $P_i$, $\phi_n$, auction constraints \\
+DA LMP + constraints (warm-up) & 2020 & 2 & first estimation window \\
+Dec.\ 2020 auction & Jan--Feb 2021 delivery & 1 & boundary \\
+Daily LMP supplement & Apr.\ 24--25, 2023 & 2 & fills 1{,}305 missing nodes \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Panel construction.}
+Awards are kept if they are positive-MW, point-to-point, obligation \emph{buys} in the prompt-month
+product (delivery period equal to the full calendar month), and both endpoints have prices in every
+applicable class hour. Duplicate constraint ID-hour rows are summed (371 rows, provisional), and the
+626 blank-ID rows in 2020 are dropped.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Eligible prompt buy awards & 2{,}819{,}354 \\
+Matched awards & 2{,}811{,}142 (99.71\% by record and by MW) \\
+Max auction-identity rounding error & \$0.005/MW \\
+Gross target profit & \$262.6 million \\
+MW-hour-weighted target profit & \$0.0743/MWh \\
+Months with positive weighted profit & 46 of 60 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%=====================================================================
+\section{Method}
+
+\subsection{Step 1: physical exposure regression}
+
+For each delivery month $t$, a trailing estimation window $\mathcal{W}_t$ covers months
+$t-13,\dots,t-2$ (12 months, with the month before delivery omitted as a timing buffer; the first
+window, for January 2021, starts in January 2020 and has 11 months). Over all hours in
+$\mathcal{W}_t$, stack $C\in\mathbb{R}^{T\times N}$ (nodes complete in every hour) and the sparse
+shadow-price matrix $M\in\mathbb{R}^{T\times K}$, and fit
+\[
+C = M B + E, \qquad B\in\mathbb{R}^{K\times N}.
+\]
+This is the linear DC network identity $\MCC_n=-\sum_k \mathrm{SF}_{k,n}\mu_k$ written in
+reduced form: $B_{k,n}$ is an \emph{effective} exposure of node $n$ to constraint $k$ relative to the
+hub, not a verified engineering shift factor. Two estimators are used:
+\begin{align*}
+\text{Ridge:}\quad &\hat B^{R} = (M^\top M+\lambda I)^{-1}M^\top C,\qquad \lambda=10^4,\\
+\text{Box QP:}\quad &\hat B^{Q} = \arg\min_B \tfrac12\|C-MB\|_F^2+\tfrac{\lambda}{2}\|B\|_F^2
+\quad\text{s.t. } -1\le B_{k,n}\le 1,\; B_{:,r}=0.
+\end{align*}
+The QP is solved node by node with an active-set method that shares one Cholesky factor, and is
+checked against bounded least squares. $\lambda$ was chosen in the 2024 pilot (tuned on May 2024),
+which overlaps the evaluation period.
+
+\subsection{Step 2: low-rank nodal bases}
+
+Three rank-$R=20$ node bases are formed by truncated, \emph{uncentered} SVD:
+\begin{align*}
+\text{physical (ridge, QP):}\quad & M\hat B = U\Sigma V_t^\top, \\
+\text{statistical:}\quad & C = U\Sigma V_t^\top,
+\end{align*}
+keeping $V_t\in\mathbb{R}^{N\times 20}$. Because singular vectors are only defined up to rotation,
+each month's basis is aligned to its January 2021 anchor by orthogonal Procrustes on common nodes,
+\[
+\hat Q_t=\arg\min_{Q^\top Q=I}\bigl\|V_t^{\text{com}}Q-V_{\text{anchor}}^{\text{com}}\bigr\|_F,
+\qquad \tilde V_t=V_tQ_t .
+\]
+The median subspace overlap with the anchor is 0.515, so mode meanings drift over time.
+
+\subsection{Step 3: factor payoffs}
+
+For the pricing tests only the first three aligned columns are used ($v_{n,t}\in\mathbb{R}^3$).
+Each month and class, factor payoffs are the slopes of a cross-sectional regression across nodes:
+\[
+g_{n,t}^{c} = a_t + v_{n,t}^\top f_t + e_{n,t}.
+\]
+These are characteristic-based (BARRA-style) factor returns: $f_t$ is the payoff of
+node portfolios with unit exposure to each mode. To limit mechanical overlap with the test assets,
+nodes are hashed into five groups. For each of the 15 endpoint-group pairs, $f_t$ and the
+MW-weighted market benchmark
+\[
+\mathrm{MKT}_t=\frac{\sum_j \mathrm{MW}_j G_j}{\sum_j \mathrm{MW}_j}
+\]
+are computed excluding both groups. A path is then evaluated against the factor series from its own
+pair.
+
+\subsection{Step 4: pricing tests}
+
+\paragraph{Time-series alphas.} For each directed path-class with at least 36 monthly observations
+(2{,}943 paths, 124{,}339 path-months; repeated awards collapsed and MW summed),
+\[
+G_{i,t}=\alpha_i+\beta_i^\top F_t+\varepsilon_{i,t},
+\]
+with $F_t$ equal to the market, three physical payoffs, three statistical payoffs, or combinations.
+Standard errors are Newey--West with 3 lags on calendar distance, with Student-$t$ references and
+Benjamini--Hochberg (BH) control across paths.
+
+\paragraph{Factor means.} $H_0: \mathbb{E}[f_{j,t}]=0$, tested by HAC-$t$ on the monthly series
+(averaged over the 15 exclusion sets), with BH across the 20 class-by-factor tests.
+
+\paragraph{Exposure sorts (2023--2025).} Each month, rank observed paths by
+\[
+\text{score}_{i,t}=(v_{d,t}-v_{s,t})^\top \bar f_{\le t-2},
+\]
+the current loading difference times the expanding mean of past payoffs. Then form an equal-weighted
+top-minus-bottom quintile spread within each class and endpoint-group pair.
+
+%=====================================================================
+\section{Results}
+
+\subsection{Conditional reconstruction of congestion}
+
+Using realized same-month shadow prices with frozen $\hat B$ (fit quality, \emph{not} a forecast):
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Pooled nodal RMSE (\$/MWh), 60 months & All months & Excl.\ Feb 2021 \\
+\midrule
+Historical nodal mean & 14.80 & -- \\
+Ridge & 10.35 & 9.174 \\
+Box QP & 10.35 & 9.172 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The box constraints are active in 46 of 60 windows, but the QP improves on ridge in only
+15 months and by a negligible amount. For held-out nodal target profit (20\% of nodes withheld, 20 modes),
+statistical SVD has RMSE \$3.071/MWh versus \$3.089 for both physical bases. Physical wins
+33 of 120 class-month comparisons.
+
+\subsection{Path alphas}
+
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model (pooled, $\ge$36 months, 2{,}943 paths) & Mean $|\alpha|$ & Adj.\ $R^2$ & Sig.\ 10\% & BH disc. \\
+\midrule
+Market, full class & 0.332 & 2.6\% & 24.1\% & 124 \\
+Market, endpoint-excluded & 0.306 & 1.9\% & 20.8\% & 49 \\
+Physical (QP), 3 factors & 0.275 & 8.3\% & 17.9\% & 49 \\
+Physical (ridge), 3 factors & 0.275 & 8.3\% & 17.9\% & 48 \\
+Statistical, 3 factors & 0.272 & 8.3\% & 17.4\% & 46 \\
+Market + physical & 0.328 & 9.1\% & 16.5\% & 10 \\
+Market + statistical + physical & 0.330 & 10.3\% & 15.3\% & 11 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Physical factors cut mean absolute alpha by about 10\% relative to the endpoint-excluded market,
+but statistical factors do slightly better. Adding physical factors on top of the market raises
+$R^2$ while \emph{increasing} mean $|\alpha|$. The ranking is robust to dropping each year and to
+the 519 paths with at least 48 months.
+
+\subsection{Factor premia}
+
+The market benchmark has a significantly positive mean (Peak \$0.080/MWh, HAC-$t=4.21$; Off-peak
+\$0.087/MWh, $t=5.14$), which reflects positive average gross target profit. No physical or statistical
+factor mean survives BH at 10\%. The strongest is the first Peak physical direction, with $p=0.065$ and
+$q=0.26$. Physical and statistical payoff means are nearly identical.
+
+\subsection{Exposure sorts}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+High$-$low spread, 36 months (\$/MWh) & Mean & HAC-$t$ & $p$ \\
+\midrule
+Physical (QP), pooled & 0.341 & 1.59 & 0.121 \\
+Statistical, pooled & 0.343 & 1.48 & 0.147 \\
+Physical $-$ statistical & $-0.002$ & $-0.07$ & 0.944 \\
+Physical (QP), Peak only & 0.497 & 1.71 & 0.096 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%=====================================================================
+\section{Discussion and proposed direction}\label{sec:discussion}
+
+\paragraph{Why physical $\approx$ statistical is partly mechanical.}
+Because $M\hat B$ fits $C$ closely, the top singular subspaces of $M\hat B$ and $C$ should
+nearly coincide (the principal angles between them have not yet been measured). Moreover, physical
+information enters only the loadings $v_{n,t}$. The factor payoffs $f_t$ are estimated from nodal
+profits by the same cross-sectional regression for every basis, without using realized DA
+shadow prices or auction constraint prices. The SVD, Procrustes rotation, and truncation to three
+modes also remove the constraint identity. The tests therefore compare two similar sets of
+node patterns rather than a physical model against a statistical one.
+
+\paragraph{Why the dimension reduction is not needed.}
+The SVD exists only because path betas are estimated from about 60 monthly observations. The physics
+already gives the loadings: with $\hat B_t$ estimated from about 8{,}760 hourly observations, the
+exposure of path $i=(s\to d)$ to constraint $k$ is
+\[
+e_{i,k,t}=\hat B_{k,d,t}-\hat B_{k,s,t},
+\]
+and its implied payoff is $\hat Y_{i,t}=\sum_k e_{i,k,t}\,S_{k,t}$ with
+$S_{k,t}=\sum_{h\in c,t}\mu_{k,h}$. This suggests tests that keep the physics throughout:
+\begin{enumerate}
+\item \textbf{Decomposition:} the share of realized $Y_i$ explained by $e_i^\top S_t$ with
+exposures frozen before delivery, and the residual due to unseen constraints.
+\item \textbf{Ex-ante mispricing:} $\widehat{\mathbb{E}}[Y_{i,t}]-P_{i,t}$ using only past constraint
+rents (e.g.\ means through $t-2$ or the same month last year). Does it predict $G_{i,t}$?
+\item \textbf{Physical risk:} $e_i^\top\Sigma_S e_i$ and its systematic component, tested for a
+relation with average profit.
+\item \textbf{Attribution:} profit by constraint or region groups. Interpretable groups replace SVD where
+pooling is needed for inference with $T=60$.
+\end{enumerate}
+The current code estimates $\hat B_t$ every month but does not save it, so this requires a small
+change to \texttt{rolling\_factors.py} and a new path-level script.
+
+\paragraph{Main limitations.}
+Constraint identities are not adjudicated (duplicates summed; in the 2024 pilot, 160--279 active
+constraints per holdout month were unseen in training). Historical reports are revised snapshots, not point-in-time vintages. $\lambda$
+was tuned in-sample. Only 60 months are available, and the results describe gross contractual targets,
+not cash returns.
+
+\end{document}
