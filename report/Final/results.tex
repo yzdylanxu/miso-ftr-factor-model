@@ -1,6 +1,18 @@
 \sheet{grid}
 \section{Results}
-\lead{Main finding.}Grid factors lower pooled mean absolute pricing errors by 15.3\% relative to the market. Price-only factors lower them by 15.6\%. For the portfolio decision, the clearest improvement comes from preserving joint losses across paths.
+\lead{Main finding.}Four fifths of the \$199.6 million buyers earned in 2021--24 comes from congestion the previous year's network did not show; constraints with a binding history earn an amount indistinguishable from zero. Grid factors lower pooled mean absolute pricing errors by 15.3\% relative to the market. Price-only factors lower them by 15.6\%. For the portfolio decision, the clearest improvement comes from preserving joint losses across paths.
+
+\sheet{money}
+\subsection{Where the money comes from}\label{sec:money}
+Auction and DA reports name constraints differently. Auction rows that print a DA identifier also translate outage codes, giving a point-in-time dictionary of 916 codes. We link by printed ID, then by line and translated outage code, then by line alone, covering 68.0\%, 8.8\% and 9.4\% of auction marginal cost. Most of the other 13.8\% is on devices never seen in DA. An unlisted constraint is not missing from the auction model; the auction expected it not to bind and priced it at zero.
+
+For constraint $k$ and the delivery class, let $\bar\mu^{\rm DA}_k$ be the sum of signed DA shadow prices over covered hours and $\bar\mu^{\rm A}_k$ the negative of the auction marginal costs assigned to that ID, both in dollars per MW for the term. With exposure $e_{ik}=B_{kv_i}-B_{ko_i}$,
+\[
+ Y_i^D-P_i=\textstyle\sum_k e_{ik}\bigl(\bar\mu^{\rm DA}_k-\bar\mu^{\rm A}_k\bigr)+M_i ,
+\]
+where $M_i$, the payment the map does not reach, is defined by subtraction. The identity holds for any map, so the evidence is whether the map describes the real network. It predicts auction prices at held-out locations with $R^2=0.973$, against 0.403 when locations are shuffled within utility areas (Figure~\ref{fig:map}). Without any fitting, the published auction marginal costs and our exposures reproduce \$511.9 million of the \$536.4 million buyers paid (95.4\%) and \$594.1 million of \$736.0 million in DA payments (80.7\%); a shuffled map reproduces 21\% and 15\% (Figure~\ref{fig:attr}). Missed payments of \$141.9 million less unassigned charges of \$24.5 million leave $M=\$117.5$ million.
+
+\lead{Seen and unseen congestion.}A constraint is seen if it bound in the estimation window. Seen constraints earn \$42.7 million, 21\% of the total ($t=1.21$; Table~\ref{tab:groups}), and none of the persistent, regular or sporadic groups differs from zero. Unseen congestion earns \$157.0 million ($t=6.36$), positive in 88\% of months and \$28--48 million in every year: \$39.5 million on new IDs and new contingencies, which borrow the exposure of their line's most active constraint, and the rest in $M$. Refitting the map on the delivery month places \$75.7 million of the missed payments on lines with no constraint in the window, \$28.0 million on new IDs and \$12.3 million on new contingencies; shift-factor changes on seen constraints add only \$24.0 million (Table~\ref{tab:refit}). Ridge weights from 10 to $10^5$ keep $M$ within \$105.9--122.2 million and held-out nodal $R^2$ within 0.972--0.977 (Table~\ref{tab:lambda}). The auction charges for the network it modeled, and the DA market pays for the one that appeared, as MISO's market monitor describes (Potomac Economics, 2025).
 
 \subsection{Why a physical limit can change the value of a right}
 Two 120 MW generators at A and C serve 100 MW at B. Their marginal costs are \$20 and \$70/MWh. A--B is limited to 50 MW, C--B to 120 MW, and each line has susceptance 1,000 MW/radian. Closing a 120 MW tie between A and C leaves generation at 50 MW each and cost at \$4,500/hour.
@@ -11,28 +23,7 @@ With the tie, shifting 1 MW of generation from C to A raises A--B flow by only o
 \subsection{What the public prices recover}
 With realized shadow prices, the 60-month root mean squared error falls from \$14.804/MWh for a historical mean to \$10.350 for ridge and \$10.346 for the bounded QP. Bounds activate in 46 months and improve on ridge in 15. Only 2,059 of 285.8 million coefficient positions touch a bound. We retain the box to limit extreme loadings at little aggregate cost. Rank-three compression raises reconstruction error to \$12.294/MWh.
 
-\lead{Known-grid check.}In the Texas2k experiment (Appendix~C), ordinary least squares recovers the sensitivity vectors of all 29 lines active in training. Ridge can reconstruct prices accurately while distorting individual sensitivities. This distinction matters when assigning dollars to lines.
-
-\begin{center}
-\includegraphics[width=.96\linewidth]{figures/map.pdf}
-\captionof{figure}{\textbf{High local price fit coexists with a large residual.} A averages 96 auction fits in 2021--24, shuffling locations within utility areas. B splits previously active constraints by current auction listing. New IDs were absent during training.}\label{fig:map}
-\end{center}
-\src{MISO DA and auction reports. Authors' linked-auction fit and group totals, Appendix~B.}
-
-Mean nodal $R^2$ is 0.973 versus 0.403 after shuffling. Withholding entire areas gives 0.884. The MW-weighted path score falls to 0.704 as endpoint differences remove common movements. Each reconstruction uses other locations' prices from the same auction.
-
 \sheet{pricing}
-\subsection{Where the accounting leaves a gap}
-Auction and DA reports name constraints differently. We link auction records by a DA identifier in the auction name, then by line and outage code, then by line alone, covering 68.0\%, 8.8\% and 9.4\% of auction marginal cost; unmatched IDs receive no direct charge.
-
-For constraint $k$ and the delivery class, let $\bar\mu^{\rm DA}_k$ be the sum of signed DA shadow prices over covered hours and $\bar\mu^{\rm A}_k$ the negative of the auction marginal costs assigned to that ID, both in dollars per MW for the term. With exposure $e_{ik}=B_{kv_i}-B_{ko_i}$,
-\[
- Y_i^D-P_i=\textstyle\sum_k e_{ik}\bigl(\bar\mu^{\rm DA}_k-\bar\mu^{\rm A}_k\bigr)+U_i ,
-\]
-where the residual $U_i$ is defined by subtraction. An arbitrary map would balance too; the evidence for ours is held-out prices and dollar coverage. In 2021--24 it reconstructs \$511.90 million of \$536.36 million in auction charges and \$594.05 million of \$735.99 million in DA payments. Missed payments of \$141.94 million less unassigned charges of \$24.46 million leave \$117.48 million unexplained.
-
-Constraints that bound in the trailing window contribute $-\$153.4$ million on listed lines and $+\$196.1$ million on unlisted lines. Their net of \$42.7 million is 21\% of the total, and the corresponding normalized monthly series has $t=1.21$. Of the remaining 79\%, only \$39.5 million goes to new IDs; calling the balance outage compensation would presume the answer. Over ridge weights from $10^2$ to $10^5$ the residual spans \$105.9--122.2 million while held-out nodal $R^2$ spans 0.972--0.977: a good price fit does not guarantee accurate dollar attribution.
-
 \subsection{Can physical factors explain average profit?}
 \begingroup\captionof{table}{\textbf{Pricing errors fall relative to the market in the pooled sample, but the advantage fades in 2024--25.} Entries are mean absolute time-series intercepts in \usd{} and the share individually significant at 10\%. All models in a row use the same paths and months.}\label{tab:alpha}
 \begin{center}
@@ -55,15 +46,14 @@ The first row requires 24 of 48 months. Holding those identities fixed, 5,318 ad
 
 \sheet{portfolio}
 \subsection{Which risks matter to an investor?}
-We rank paths by the negative average of their worst 5\% of historical hourly congestion spreads. The high-minus-low quintile profit spread is \$0.509/MWh using the fitted map and \$0.512 using observed history (paired $p=0.706$). Within clearing-price quintiles the fitted spread is \$0.402/MWh ($t=4.28$), falling to \$0.309 without 2022. Observed downside therefore enters the portfolio forecast directly. Appendix~B tests whether the spread differs by price sign.
+We rank paths by the negative average of their worst 5\% of historical hourly congestion spreads. The high-minus-low quintile profit spread is \$0.509/MWh using the fitted map and \$0.512 using observed history (paired $p=0.706$). Within clearing-price quintiles the fitted spread is \$0.402/MWh ($t=4.28$), falling to \$0.309 without 2022. Observed downside therefore enters the portfolio forecast directly. Appendix~C tests whether the spread differs by price sign.
 
-\clearpage
 \subsection{The cost of relaxing the risk budget}
 \begin{center}
 \includegraphics[width=.96\linewidth]{figures/risk.pdf}
 \captionof{figure}{\textbf{Relaxing the modeled limit can increase realized losses faster than profits.} A connects the five risk budgets from $\theta=0$ to 1, labeled at the endpoints. B compares shuffled and synchronized historical days at the tightest characteristic-model limit. Both panels use 2022--25 and average classes and then months equally.}\label{fig:risk}
 \end{center}
-\src{MISO portfolio LPs. See the portfolio frontier and dependence files in Appendix B.}
+\src{MISO portfolio LPs. See the portfolio frontier and dependence files in Appendix C.}
 
 At $\theta=.5$ the characteristic portfolio earns \$0.451/MWh versus \$0.093 for equal weights (paired $p=0.060$). Its realized daily tail loss is \$3.636 versus \$0.347/MWh. Mean profit divided by monthly volatility ranges from 0.27 to 0.34 along the characteristic frontier, below 0.57 for equal weights. Realized profit peaks at $\theta=.75$ and then declines.
 
