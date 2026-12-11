@@ -124,7 +124,7 @@ We group constraints by their history in the estimation window. A constraint is 
 | Not reached by the map (M) | 117.5 | 5.42 |
 | **Total** | **199.6** | 4.35 |
 
-Seen congestion earns $42.7M (t = 1.21), so familiar constraints are priced about right. Unseen congestion earns $157.0M (t = 6.36), positive in 88% of months and $28–48M in every year. The map is not noise: with the auction's own marginal costs it reproduces 95.4% of what buyers paid, against 21% for a shuffled map. M is not a linking failure either, because only $24.5M of charge is unassigned against $141.9M of missed DA payments. See the [attribution paper](attribution/attribution.pdf) and its [tables](attribution/tables/attribution_groups.csv).
+Seen congestion earns $42.7M (t = 1.21), so familiar constraints are priced about right. Unseen congestion earns $157.0M (t = 6.36), positive in 88% of months and $28–48M in every year. The map is not noise: with the auction's own marginal costs it reproduces 95.4% of what buyers paid, against 21% for a shuffled map. M is not a linking failure either, because only $24.5M of charge is unassigned against $141.9M of missed DA payments. In the [final report](MISO_FTR_Final_Report.pdf) this is Section 5.1, the first results section; Appendix A gives the linking rules with a worked example, the fit and coverage figures, and the group, refit, ridge-weight and shuffled-map tables. See also the [attribution paper](attribution/attribution.pdf) and its [tables](attribution/tables/attribution_groups.csv).
 
 ## 7. Could a buyer identify the profitable exposure ahead of delivery?
 
