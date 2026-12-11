@@ -50,7 +50,7 @@ We select positive-MW point-to-point obligation purchases and require complete a
 
 The 60 delivery months cover January 2021 through December 2025. The 2020 data supply history. To estimate exposures for month m, use m−13 through m−2. For example, June 2024 uses May 2023 through April 2024. January 2021 has only 11 available months. The gap reduces look-ahead. Exact publication vintages and all historical revisions remain unverified.
 
-**Track the denominator.** All matched awards produced $262.6 million in target profit, or $0.0743/MWh with MW-hour weights. The network decomposition needs complete historical node exposures as well, leaving $250.6 million on modeled paths. The repeated-path alpha test has another sample. The portfolio exercise limits itself further. None of those totals is industry-wide cash profit.
+**Track the denominator.** All matched awards produced $262.6 million in target profit, or $0.0743/MWh with MW-hour weights. The network decomposition needs complete historical node exposures as well, leaving $199.6 million on modeled paths in 2021–24. The repeated-path alpha test has another sample. The portfolio exercise limits itself further. None of those totals is industry-wide cash profit.
 
 ## 4. Where optimization enters
 
@@ -106,17 +106,25 @@ The physical model improves both pooled metrics versus the market. Its performan
 
 Experiment E1 uses the auction **for the delivery product itself**. Sum each constraint's signed DA shadow prices over covered hours to get Sₖ. Map its auction marginal cost to the DA sign to get λᴬₖ. Then
 
-    Yᵢ − Pᵢ = Σₖ eᵢₖ (Sₖ − λᴬₖ) + unexplained residualᵢ
+    Yᵢ − Pᵢ = Σₖ eᵢₖ (Sₖ − λᴬₖ) + Mᵢ
 
 Multiply by awarded MW and aggregate by group. A known constraint uses its estimated exposure. An unseen ID on a known line can use a representative exposure. Wholly new devices lack a reliable exposure. Their effects enter the residual along with estimation error and differences between networks.
 
-![Profit waterfall](../poster/figures/01_attribution.png)
+Mᵢ is the payment the map does not reach. A constraint the auction does not list is not missing from its model: the auction expected it not to bind and priced it at zero, so λᴬₖ = 0.
 
-The [five-year waterfall](../poster/data/waterfall.csv) assigns **+$264.0M** to previously seen constraints absent from the auction list, **+$42.0M** to new unlisted IDs on familiar lines, **−$60.6M** to listed constraints and **+$5.3M** to the residual. The net is **$250.6M** before rounding the components. A contribution can exceed the total because other contributions are negative.
+We group constraints by their history in the estimation window. A constraint is **seen** if it bound there. Everything else is **unseen**: new IDs and new contingencies on known lines, which borrow the exposure of their line's most active constraint, and M. In 2021–24:
 
-The previously seen but unlisted group contributed positively in all 60 months. We assign zero direct auction shadow price when no exact link is available. That makes the contribution for unlisted constraints their estimated DA payment. The positive sign and size are empirical. The separation from other auction prices depends on the matching rule. An auction could still price related risk through other constraints.
+| Group | $M | t |
+|---|---:|---:|
+| Seen, persistent | 15.8 | 0.84 |
+| Seen, regular | 18.9 | 1.49 |
+| Seen, sporadic | 8.0 | 0.61 |
+| New constraint ID | 7.3 | 1.24 |
+| New contingency on a known line | 32.2 | 4.29 |
+| Not reached by the map (M) | 117.5 | 5.42 |
+| **Total** | **199.6** | 4.35 |
 
-Check the [annual rows](../poster/data/annual_accounting_millions.csv). The residual rose to +$16.3M in 2024 and reversed to −$14.3M in 2025. The pooled residual hides uncertainty. Listed contributions also became positive in 2025. The stale-list check in the [development analysis](../research/experiments/E1-constraint-excess/notes.md) suggests selection and regression toward normal congestion can explain some listed losses.
+Seen congestion earns $42.7M (t = 1.21), so familiar constraints are priced about right. Unseen congestion earns $157.0M (t = 6.36), positive in 88% of months and $28–48M in every year. The map is not noise: with the auction's own marginal costs it reproduces 95.4% of what buyers paid, against 21% for a shuffled map. M is not a linking failure either, because only $24.5M of charge is unassigned against $141.9M of missed DA payments. See the [attribution paper](attribution/attribution.pdf) and its [tables](attribution/tables/attribution_groups.csv).
 
 ## 7. Could a buyer identify the profitable exposure ahead of delivery?
 
@@ -189,7 +197,7 @@ At θ = 0.50 the profit improvement over equal weighting has p = 0.060, with muc
 
 For a stronger follow-up, prioritize three tasks.
 
-1. Reconcile auction and DA device identities, especially composite constraints, and quantify how the waterfall changes with alternative matching rules. Investigate the residual reversal first.
+1. Match the largest unseen payments to dated outage records, to confirm that they come from network changes the auction did not model.
 2. Freeze the downside specification and test fresh delivery months with actual publication timestamps, a pre-auction eligible set and bid-price uncertainty. Preserve the same-history comparison.
 3. Replace target payouts with funded settlements and model bid acceptance, collateral, transaction costs and stress scenarios. Only then evaluate whether the portfolio is implementable.
 

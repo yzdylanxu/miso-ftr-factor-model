@@ -11,6 +11,8 @@
 
 \entry{Newey, W. K. and K. D. West (1987). \href{https://doi.org/10.2307/1913610}{A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix}. \textit{Econometrica} 55(3), 703--708.}
 
+\entry{Potomac Economics (2025). \textit{2024 State of the Market Report for the MISO Electricity Markets}. Independent Market Monitor for MISO.}
+
 \entry{Rockafellar, R. T. and S. Uryasev (2000). \href{https://sites.math.washington.edu/~rtr/papers/rtr179-CVaR1.pdf}{Optimization of conditional value-at-risk}. \textit{Journal of Risk} 2(3), 21--41.}
 
 \entry{Ross, S. A. (1976). \href{https://doi.org/10.1016/0022-0531(76)90046-6}{The arbitrage theory of capital asset pricing}. \textit{Journal of Economic Theory} 13(3), 341--360.}
@@ -33,7 +35,7 @@ Midcontinent Independent System Operator, \href{https://www.misoenergy.org/marke
 \appendix
 \section{Estimation and optimization details}
 \subsection{Matching and validation}
-We use an explicit DA ID where available. Rows containing both that ID and a contingency code supply a dictionary of outage descriptions, built from auction files through the auction being analyzed and DA names available by then. Matching on device and translated contingency is the second choice. Where only a line matches, its representative ID has the largest cumulative absolute shadow price in the training window. We use the same fallback for a new contingency on a known line. Without a credible exposure the payment stays in the residual. A line can be listed even when its individual IDs receive no assigned charge.
+We use an explicit DA ID where available. Rows containing both that ID and a contingency code supply a dictionary of outage descriptions, built from auction files through the auction being analyzed and DA names available by then. Matching on device and translated contingency is the second choice. Where only a line matches, its representative ID has the largest cumulative absolute shadow price in the training window. We use the same fallback for a new contingency on a known line. A new ID has no row in the map, so it borrows the row of its line's most active constraint in the window; without one, the payment stays in $M$. An auction can price a line without pricing a given ID; that ID then has $\bar\mu^{\rm A}_k=0$.
 
 For auction validation we rank constraints by cumulative absolute training shadow prices within each time class. At each location, the predictors are that location's estimated sensitivities to the top 200 constraints. The target is $-(\phi_n-\phi_{\rm hub})$. For each fold we regress this target on the map without intercept, with penalty equal to 1\% of the mean diagonal of the training Gram matrix. Predicted path prices are differences of held-out nodal predictions. The auction-implied regression coefficients never enter the profit identity.
 
@@ -53,7 +55,7 @@ The six dispatch calls took 0.6--4.0 milliseconds including the first call. Thre
 \clearpage\sheet{appendixB}
 \section{Supplementary tests and evidence}
 \subsection{A separate test using the previous auction list}
-The accounting split uses the current auction list. We also test whether an earlier list identifies profitable exposures. Multiply each path sensitivity by its constraint's trailing class-average shadow price. Sum within three groups defined by the previous auction's listed families, unlisted constraints active in the last three estimation months, and other unlisted constraints. Within each class-month we regress profit on these sums, a constant and the current clearing price per hour, weighting by awarded MW and capping variables at the first and 99th percentiles.
+Section~5.3 groups constraints by binding history. Here we test separately whether an earlier auction list identifies profitable exposures. Multiply each path sensitivity by its constraint's trailing class-average shadow price. Sum within three groups defined by the previous auction's listed families, unlisted constraints active in the last three estimation months, and other unlisted constraints. Within each class-month we regress profit on these sums, a constant and the current clearing price per hour, weighting by awarded MW and capping variables at the first and 99th percentiles.
 
 The contrast between recently omitted and listed slopes averages 0.095 in 2021--24 ($t=1.09$), failing the prespecified $t\ge2.5$ hurdle. It is 0.264 in 2025 ($t=2.00$, $p=0.070$). The contrast measures profit per dollar of historical exposure. The twelve-month estimate is imprecise, and only this experiment family reserved 2025. Applying lagged slopes in 2022--25 produces a forecast $R^2$ of $-0.0166$ versus the expanding class mean, compared with $-0.0146$ for price alone. This result limits claims about predictability even with clearing information.
 
