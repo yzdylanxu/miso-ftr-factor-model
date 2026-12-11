@@ -2,8 +2,9 @@
 
     OMP_NUM_THREADS=4 .venv/bin/python report/attribution/make_figures.py
 
-Reads saved tables only: agents/experiments/E1v2-linked-auction/tables/, the cached window exposures in
-work/agents/exposures/ (shapes only), and report/poster/figures/heldout_points_2022-06_Peak.csv. 2021-2024 only.
+Reads saved tables only: research/experiments/E1v2-linked-auction/tables/ (heldout_points_2022-06_Peak.csv comes
+from heldout_points.py there) and, if present, the cached window exposures in work/experiments/exposures/ (shapes
+only; without the cache the saved tables/window_sizes.csv is reused). 2021-2024 only.
 Writes figures/*.pdf and tables/*.csv next to this file.
 """
 import glob
@@ -19,7 +20,7 @@ import pandas as pd  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-T = ROOT / 'agents/experiments/E1v2-linked-auction/tables'
+T = ROOT / 'research/experiments/E1v2-linked-auction/tables'
 FIG, TAB = HERE / 'figures', HERE / 'tables'
 FIG.mkdir(exist_ok=True)
 TAB.mkdir(exist_ok=True)
@@ -37,14 +38,17 @@ def save(fig, name):
 
 # 0. Sample facts used in the text: window sizes (from cached B), kept MW share
 rows = []
-for f in sorted(glob.glob(str(ROOT / 'work/agents/exposures/20*-a10000.npz'))):
+for f in sorted(glob.glob(str(ROOT / 'work/experiments/exposures/20*-a10000.npz'))):
     m = re.search(r'(\d{4}-\d{2})-a', f).group(1)
     if '2021-01' <= m <= '2024-12':
         z = np.load(f)
         rows.append(dict(month=m, constraint_ids=len(z['ids']), nodes=len(z['nodes'])))
-W = pd.DataFrame(rows)
+if rows:
+    W = pd.DataFrame(rows)
+    W.to_csv(TAB / 'window_sizes.csv', index=False)
+else:
+    W = pd.read_csv(TAB / 'window_sizes.csv')
 assert len(W) == 48
-W.to_csv(TAB / 'window_sizes.csv', index=False)
 C = pd.read_csv(T / 'coverage_by_month.csv')
 sample = dict(windows=len(W), ids_min=W.constraint_ids.min(), ids_max=W.constraint_ids.max(),
               nodes_min=W.nodes.min(), nodes_max=W.nodes.max(), kept_mw_share_mean=C.kept_mw_share.mean(),
@@ -74,7 +78,7 @@ ax.legend(ncol=2, loc='upper center', bbox_to_anchor=(0.5, -0.32), frameon=False
 save(fig, 'fig_links')
 
 # 2. Held-out auction fit: one class-month scatter + mean R^2 over 96 class-months
-P = pd.read_csv(ROOT / 'report/poster/figures/heldout_points_2022-06_Peak.csv')
+P = pd.read_csv(T / 'heldout_points_2022-06_Peak.csv')
 E = pd.read_csv(T / 'E_benchmark.csv').set_index('kind')
 fig = plt.figure(figsize=(6.4, 2.5))
 gs = fig.add_gridspec(1, 3, width_ratios=[1, 1, 1.35], wspace=0.42)

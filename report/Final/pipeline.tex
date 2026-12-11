@@ -1,0 +1,18 @@
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\normalsize,
+ box/.style={align=center,minimum height=1.08cm,inner sep=3pt,text width=7.24cm,draw=black,fill=white,text=black},
+ model/.style={box,very thick},
+ test/.style={box,dashed},
+ flow/.style={-{Stealth[length=2mm]},draw=black,thick}]
+\node[box,text width=15.16cm] (market) at (0,0) {\textbf{Public outcomes of MISO dispatch and auctions}\\Hourly congestion and shadow prices, monthly awards and auction charges};
+\node[model] (fit) at (-3.95,-1.58) {\textbf{Estimate the exposure map (QP)}\\Fit hourly congestion to shadow prices.};
+\node[box] (history) at (3.95,-1.58) {\textbf{Build historical scenarios}\\Keep each day's path profits together.};
+\node[box] (factors) at (-3.95,-3.14) {\textbf{Test accounting and pricing}\\Compare three factor models.};
+\node[model] (buy) at (3.95,-3.14) {\textbf{Allocate 100 MW (LP)}\\Limit average loss on the worst days.};
+\node[test] (val) at (-3.95,-4.78) {\textbf{What does the map explain?}\\Check prices at withheld locations.};
+\node[test] (loss) at (3.95,-4.78) {\textbf{How much risk did buyers take?}\\Evaluate losses on delivery days.};
+\draw[flow] (market.south -| fit) -- (fit); \draw[flow] (market.south -| history) -- (history);
+\draw[flow] (fit)--(factors); \draw[flow] (history)--(buy); \draw[flow] (factors)--(val); \draw[flow] (buy)--(loss);
+\end{tikzpicture}
+\captionof{figure}{\textbf{Two uses of the same market data.} The left branch tests the incremental value of grid information. The right branch preserves co-movement directly in historical scenarios. The three-bus and Texas2k dispatch experiments check the mechanism behind the left branch.}\label{fig:pipeline}
+\end{center}

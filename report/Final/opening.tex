@@ -1,0 +1,32 @@
+\begin{center}
+{\LARGE\bfseries A Power System Factor Model for\\Financial Transmission Rights\par}
+\smallskip
+{\large Congestion, pricing errors and portfolio choice in MISO, 2021--2025\par}
+\smallskip
+Shuchen He \quad Dylan Xu\\
+Massachusetts Institute of Technology \quad 15.S09 Optimization of Energy Systems
+\end{center}
+\lead{Abstract.}Can transmission constraints explain why some financial transmission rights (FTRs) earn more than others? We estimate how congestion prices respond to binding constraints in the Midcontinent Independent System Operator (MISO) market. Across 2021--25, three grid factors reduce mean absolute pricing errors by 15\% relative to a volume-weighted market factor. Three statistical factors achieve almost the same reduction, and the advantage over the market largely disappears in 2024--25. For a buyer allocating 100 MW, the clearest result concerns simultaneous losses. Preserving historical days across paths reduces realized tail loss from \$0.570 to \$0.415/MWh relative to independently shuffled scenarios at each design's minimum risk. Grid information helps explain congestion, while a distinct, predictable premium for physical exposure remains unproven.
+\medskip
+
+\section{Motivation and what is already known}
+When a transmission limit binds, the system operator may need to run a more expensive plant near the load, so the cost of serving one more megawatt-hour depends on where it is consumed. An FTR pays the congestion component of that price difference, letting a buyer hedge a bottleneck without reserving a physical route. In MISO, buyers bid before the delivery month and are paid from the day-ahead dispatch of each covered hour. A reversed congestion spread gives the holder a negative payment. A hedger evaluates the right together with its power bill; an investor holding it alone cares about payments net of the auction price. We study the investor's decision.
+
+\subsection{Why a path is a portfolio of constraints}
+Hogan (1992) connected financial transmission contracts to economic dispatch. A transfer between two buses changes flows on several lines, and the congestion price difference is the sum of the binding lines' marginal values weighted by the transfer's effect on each line. Contracts with no common endpoint can therefore lose money together, which suggests organizing many rarely traded paths through their common exposures to constraints.
+
+Birge, Horta\c{c}su and Pavlin (2017) use the optimality conditions of dispatch to infer hidden market structure from observed prices. We condition on published shadow prices and estimate effective sensitivities. Correlated constraints can produce similar prices, so this exercise cannot uniquely recover the network or generator bids.
+
+\sheet{literature}
+\subsection{Benchmarks and the research gap}
+Ross (1976) motivates modeling common sources of risk. A frequently binding line may command a high auction price that offsets its payoff. Baltaduonis et al.\ (2017, working paper, Table 4) find that replacing actual costs with prompt-month prices cuts the share of significant California intercepts from 49.4\% to 20.0\% at the 10\% level. We retain their volume-weighted benchmark and use dollar profit per MWh to accommodate zero and negative prices. Our different units preclude a direct comparison.
+
+
+For portfolio choice, Zheng et al.\ (2022) model payoff dependence with a copula in the Southwest Power Pool; we instead sample historical days jointly across paths and limit tail loss with the linear CVaR formulation of Rockafellar and Uryasev (2000).
+
+\lead{Contribution.}We separate three tests of the information in public prices. First, can a common map reconstruct auction charges and day-ahead payments? Second, does it explain more average profit than a price-only model of the same size? Third, how sensitive is a buyer's allocation to the way joint losses are modeled? Comparing matched paths and perturbing one scenario assumption at a time helps distinguish these questions.
+
+\section{Problem statement}
+A buyer must spread a fixed quantity of transmission rights across paths for one month, can only purchase obligations, and limits both the amount on any path and the average loss on especially bad days. Which paths should it combine, and how much risk accompanies a higher expected profit?
+
+We first estimate how location prices respond to reported constraints and test that map against withheld prices and subsequent payments. We then evaluate allocations at published clearing prices, assuming the buyer obtains the selected quantities. A trader submitting bids would also need to predict which bids will clear.

@@ -1,20 +1,6 @@
-# Final report and evidence
+# MISO estimation and exhibit sources
 
-The editable report uses pdfLaTeX with main.tex as root. The body is ten letter pages. References and two technical appendices follow it. The standalone Overleaf ZIP contains all the required TeX and vector figure files.
-
-## Reproduce from saved tables
-
-Run commands from the repository root. Use the project Python 3.13 environment with the three requirement files in the root README. No network or raw reports are needed for this check. Figures are built from the saved estimates. The tables in the manuscript are typeset in LaTeX.
-
-~~~bash
-export PYTHONPATH=.
-export MPLCONFIGDIR="$PWD/work/mpl"
-.venv/bin/python report/Submission/verify.py
-.venv/bin/python report/Submission/figures.py
-(cd report/Submission && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex)
-~~~
-
-The numerical audit, coefficient and aggregation outputs are retained here. All times are measured samples and will vary. The figure builder also writes reusable PNG versions.
+See the [final report guide](../FinalEvidence/README.md) for the manuscript, explanatory figures, paired tests and synthetic validation. Historical exhibit numbers below refer to the earlier MISO analysis.
 
 ## Refit from market inputs
 
@@ -35,11 +21,11 @@ export MPLCONFIGDIR="$PWD/work/mpl"
 
 ## Revised constraint linking
 
-The accounting tables in evidence come from Shuchen He's agent-factor-model revision 0cf7bef815b0122a0aaf49db779ca690a80dd590, folder agents/experiments/E1v2-linked-auction/tables. The exception is alpha.csv, a frozen four-year regression reference from the poster. The report uses only the historical-window columns of M_oracle_summary.csv. No odd/even result is used. The money section also cites the delivery-month refit (M_oracle_base_tstats.csv, M_oracle_base_by_year.csv), the shuffle placebo (P_shuffle_means.csv, mean of five draws) and seen_vs_unseen_stats.csv from report/poster. This repository incorporates the revised scripts in their original relative folder so that a main checkout does not have to change branches. Run in a fresh copy with the earlier E1 development cache present. run.py and its follow-ups write results into that experiment's tables directory. The evidence directory preserves the input snapshots used for the report. Review differences before refreshing it.
+The accounting tables in evidence come from Shuchen He's linked-auction revision 0cf7bef815b0122a0aaf49db779ca690a80dd590, folder research/experiments/E1v2-linked-auction/tables. The exception is alpha.csv, a frozen four-year regression reference from the poster. The report uses only the historical-window columns of M_oracle_summary.csv. No odd/even or delivery refit result is used. This repository incorporates the revised scripts in their original relative folder so that a main checkout does not have to change branches. Run in a fresh copy with the earlier E1 development cache present. run.py and its follow-ups write results into that experiment's tables directory. The evidence directory preserves the input snapshots used for the report. Review differences before refreshing it.
 
 ~~~bash
 export OMP_NUM_THREADS=4
-D=agents/experiments/E1v2-linked-auction
+D=research/experiments/E1v2-linked-auction
 .venv/bin/python "$D/run.py"
 .venv/bin/python "$D/extra_figures.py"
 .venv/bin/python "$D/fit_benchmark.py"
@@ -57,5 +43,3 @@ D=agents/experiments/E1v2-linked-auction
 - Table 1 uses same_paths.csv for the fixed cohort, poster/data/pricing.csv for the original pooled and later comparisons, and research/grid-pricing.csv for validation. Counts refer to path-class pairs.
 - Sections 5.5–5.6 and Figure 2 use poster/data/risk_spreads.csv, cvar-frontier.csv and cvar-monthly.csv, plus this folder's portfolio_windows.csv, dependence.csv, paired.csv and annual_stress.csv. The three shuffled draws are averaged before monthly inference. The exclusion of 2022 is an exploratory check. The placebo compares the minimum attainable risk of each design, not portfolios at an identical absolute risk limit.
 - Appendix B uses poster/data/network_test.csv and B_oos_r2.csv. The slope contrast is a separate test from Table 1.
-
-The root project has a separate, older agent development report. Use the present report for the final conclusions.

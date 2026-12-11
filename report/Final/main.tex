@@ -1,0 +1,41 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tabularx,titlesec,caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A Power System Factor Model for Financial Transmission Rights},pdfauthor={Shuchen He and Dylan Xu}}
+\urlstyle{same}
+\DeclareTextSymbol{\textdollar}{OT1}{36}
+\DeclareTextSymbolDefault{\textdollar}{OT1}
+\usepackage{microtype}
+\titleformat{\section}{\large\bfseries}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\captionsetup{hypcap=false,font=normalsize,labelfont=bf,labelsep=period,skip=3pt,justification=raggedright,singlelinecheck=false}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\AtBeginDocument{\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\setlength{\jot}{2pt}}
+\renewcommand{\arraystretch}{1.04}
+\newcommand{\lead}[1]{\textbf{#1}\enspace}
+\newcommand{\src}[1]{{\raggedright\textit{Source.} #1\par}}
+\newcommand{\usd}{\$/MWh}
+\newcommand{\cvar}{\operatorname{CVaR}}
+\newcommand{\sheet}[1]{\typeout{START-#1-PAGE-\thepage}}% body flows; references and appendices start new pages explicitly
+\newcommand{\repo}{\href{https://github.com/yzdylanxu/miso-ftr-factor-model}{\nolinkurl{github.com/yzdylanxu/miso-ftr-factor-model}}}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\intextsep}{6pt}
+\clubpenalty=7000\widowpenalty=7000
+\raggedbottom
+\begin{document}
+\input{opening}
+\input{models}
+\input{design}
+\input{results}
+\input{discussion}
+\input{references}
+\end{document}

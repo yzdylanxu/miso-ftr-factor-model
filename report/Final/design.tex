@@ -1,0 +1,52 @@
+\sheet{solver}
+\subsection{Problem classes and solvers}
+With fixed topology the dispatch is an LP; the portfolio problem is also an LP because the auxiliary losses represent a piecewise-linear function. We solve both with HiGHS through SciPy, check the dispatch duals by finite changes in line capacity, and check every portfolio's tail value, quantity and caps independently.
+
+
+The map is a strictly convex QP. Every location shares the positive definite Hessian $W=X^\top X+\kappa I$, so the unrestricted solution solves $WB=X^\top Y$ with one Cholesky factorization and many right-hand sides. Only columns that violate a bound need active-set corrections. We check the infinity norm of $B-\Pi_{[-1,1]}(B-\nabla f(B))$ on corrected columns, where $f$ is objective~(\ref{qp}) and $\Pi$ clips componentwise, and reject residuals above $10^{-5}$. Uniqueness of the penalized fit does not imply physical identification.
+
+\subsection{What we deliberately leave out}
+\lead{The operator's full problem.}We use public outcomes because we lack the security-constrained network model corresponding to each MISO auction and delivery hour. The three-bus LP omits losses, reactive power, contingencies, ramping and unit commitment to isolate the marginal value of one limit. Texas2k supplies known sensitivities for validation but has no corresponding MISO contracts. Estimated coefficients cannot certify that a transfer is feasible.
+
+\lead{The auction.}We condition on cleared prices and paths. Simulating the auction would require bids and simultaneous feasibility constraints. The weakest assumption for that decision is that historical days preserve useful information about future \emph{joint} losses: a cap on each position does little if many positions fail together. We test this assumption in Section~5.6 by reoptimizing after breaking the alignment of days across paths.
+
+\section{Data and experimental design}
+\subsection{Reports, calendar and sample}
+We use MISO's \href{https://docs.misoenergy.org/marketreports/2024_Jan-Mar_DA_LMPs.zip}{hourly DA price archives}, \href{https://docs.misoenergy.org/marketreports/2024_da_bc_HIST.csv}{historical binding constraints} and \href{https://docs.misoenergy.org/marketreports/20240601_ftr_mpma_results.zip}{monthly FTR auction archives}; the manifest records every URL and checksum. History starts in January 2020 and delivery runs from January 2021 through December 2025. We unpack nested archives, sum in double precision, and fill 31,320 missing node-hours per day on April 24--25, 2023 from daily files after all overlapping values agree. Peak covers hours ending 7--22 EST on weekdays excluding six holidays. We require every delivery hour and complete training histories, treat an unreported constraint-hour as nonbinding, drop blank IDs and sum duplicate ID-hour entries; we cannot verify every historical publication date or revision.
+
+\sheet{experiments}
+\subsection{From records to experiments}
+We select positive-MW purchases of full-month obligations for the next delivery month (prompt). We retain the auction date, dates, class and directed endpoints. With published auction nodal shadow prices $\phi$, the path charge $P_i=\phi_{o_i}-\phi_{v_i}$ agrees with reported charges within \$0.0051/MW. With hourly MCC $C$, the contractual payment $Y_i^{D}$ in dollars per MW and target profit $G_i$ in \usd{} are
+\[
+ Y_i^{D}=\textstyle\sum_{h\in\mathcal H_{ma}}(C_{hv_i}-C_{ho_i}),\qquad
+ G_i=(Y_i^{D}-P_i)/H_{ma}.
+\]
+Of 2,819,354 eligible awards, 2,811,142 have complete delivery prices, with \$262.6 million of gross target profit over five years. Target profit excludes funding shortfalls, fees and collateral. The linked accounting uses 2021--24 with both endpoints in the historical map, which reduces \$208.9 million of matched profit to \$199.6 million. Table~\ref{tab:samples} lists the sample and status of each experiment.
+
+
+\begingroup\captionof{table}{\textbf{Samples by experiment.} \emph{Exploratory} results informed later choices. \emph{Selected} means a tuning choice was made on the stated years. The previous-list test alone reserved 2025 in MISO.}\label{tab:samples}
+\vspace{-2pt}
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Experiment & Sample & Status\\
+\midrule
+Map estimation & Windows $m-13$ to $m-2$, 60 months & Penalty from 2024 pilot\\
+Auction prices, accounting & 2021--24, 96 month-class fits & Exploratory\\
+Factor pricing (Table~\ref{tab:alpha}) & Rank chosen on 2021--23; tests to 2025 & Selected, descriptive\\
+Downside sorts & 2021--25, eligible matched paths & Exploratory\\
+Portfolio LP, dependence & 2022--25 (2021 for coefficients) & Rolling comparison\\
+Previous-list test (App.\ B) & 2021--24; 2025 reserved & Holdout\\
+Known-grid test (App.\ C) & Jan--Sep fit, Oct--Dec test (2025) & Validation\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\lead{Information sets.}For month $m$ the map pools both classes from $m-13$ through $m-2$, so it never uses the auction month; January 2021 has eleven months. The sparse design spans 1,818--2,224 constraint IDs and 2,199--2,396 locations per window. We test auction prices by fitting the values of the 200 most active constraints on four fifths of locations and predicting the rest, with held-out utility areas and within-area shuffles as harder comparisons.
+
+\lead{Factors and timing.}Take the leading right singular vectors $V$ of fitted congestion $X\widehat B$ (grid) or observed congestion $Y$ (statistical). Align each basis to January 2021 by orthogonal rotation. A path loads on $V_{v_i}-V_{o_i}$. Each month and class, regress realized nodal profit $(\sum_h C_{hn}+\phi_n)/H_{ma}$ on a constant and $V$. The intercept absorbs the reference shift. The slopes give contemporaneous factor payoffs $\mathcal F_m$. Of five hashed location groups, exclude those containing either tested endpoint from both the fit and the MW-weighted market.
+
+For each recurring path and class, fit $G_{im}=\alpha_i+\beta_i^\top\mathcal F_m+\epsilon_{im}$. We compare mean absolute pricing errors $|\alpha_i|$ and the fraction significant at 10\%. The use of realized payoffs makes this an explanatory test.
+
+\lead{Allocation and inference.}From 2022 we take the 400 paths with the largest awarded MW per month and class, run both scenario models of Section~\ref{sec:constraints}, compare them with equal allocation and evaluate on realized delivery days. We average the two classes before paired monthly tests, using Newey--West (1987) standard errors with three calendar lags and two-sided Student tests. Significance is nominal because we explored multiple specifications.
+
+\lead{Computational scale.}On an eight-core Apple M1 Pro with 16 GB RAM, Python 3.13.7 and SciPy 1.17.0, three rolling ridge-plus-box solves took 0.21--0.28 seconds each after data assembly. Across 112 timed LP calls in four delivery months, 400 paths and 254--366 scenarios gave a median of 0.046 seconds including the tail check. Times exclude file loading (Appendix~A).

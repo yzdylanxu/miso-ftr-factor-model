@@ -28,4 +28,21 @@ __pycache__/
 *.synctex.gz
 /report/Submission/*.log
 /report/Submission/*.out
-.claude/settings.local.json
+
+# Local workspace settings and draft materials
+/AGENTS.md
+/CLAUDE.md
+/MISO_FTR_HANDOFF.md
+/Claude outputs/
+/.agents/
+/.codex/
+/.claude/
+/report/MISO_FTR_Submission.pdf
+/report/Final/main.pdf
+/report/Final/*.log
+/report/Final/*.out
+/report/FinalEvidence/texas/*.npz
+*.p12
+*.pfx
+*.keystore
+*.credentials
