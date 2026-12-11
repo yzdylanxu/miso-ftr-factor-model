@@ -28,3 +28,4 @@ __pycache__/
 *.synctex.gz
 /report/Submission/*.log
 /report/Submission/*.out
+.claude/settings.local.json
