@@ -180,3 +180,21 @@ FINAL_HOLDOUT=1 .venv/bin/python research/experiments/E2-network-factor-model/ru
 ```
 
 The final commands intentionally enable 2025 for one process each. E1 writes the 2025 decomposition. E2 replays 2021–24 and adds the reserved year once. See `findings.primary.holdout_2025_only` in [the final E2 result](../research/experiments/E2-network-factor-model/final/result.json). Its primary_test.csv describes the original development thresholds. Secondary outputs have different samples and some illustrative figures retain development dates. Use [the poster tables](../poster/data/) for reconciled comparisons. The five-year grid studies already used 2025, so it is no longer a fresh test set.
+
+## Profit attribution paper (report/attribution)
+
+The standalone attribution paper, [report/attribution/attribution.tex](../report/attribution/attribution.tex), uses 2021–2024 only. Every number in it comes from saved tables in [research/experiments/E1v2-linked-auction/tables](../research/experiments/E1v2-linked-auction/tables) or from [report/attribution/tables](../report/attribution/tables). To rebuild the figures from the saved tables, run the last command alone. To regenerate the tables, first run the E1 development step above, because it writes `work/experiments/E1/month_stats.pkl`. Then run the following in order. Leave FINAL_HOLDOUT unset.
+
+```bash
+export OMP_NUM_THREADS=4 MPLCONFIGDIR="$PWD/work/mpl"
+D=research/experiments/E1v2-linked-auction
+.venv/bin/python "$D/run.py"              # map, linking, identity, coverage_by_month, L1 link shares, A tables
+.venv/bin/python "$D/fit_benchmark.py"    # held-out auction R2, real and shuffled maps (E_benchmark)
+.venv/bin/python "$D/fit_errors.py"       # MAE and RMSE (E_errors_summary)
+.venv/bin/python "$D/u_split.py"          # group dollars by history bucket (A2_group_*_with_U_split)
+.venv/bin/python "$D/m_oracle.py"         # delivery-month refit and ridge-penalty sweep (M_oracle_*)
+.venv/bin/python "$D/shuffle_placebo.py"  # full attribution with shuffled maps (P_shuffle_*)
+.venv/bin/python "$D/summary_numbers.py"  # seen totals and dollar coverage (S_pooled_seen, S_coverage)
+.venv/bin/python "$D/heldout_points.py"   # June 2022 peak scatter data
+.venv/bin/python report/attribution/make_figures.py
+```

@@ -1,0 +1,322 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{natbib}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\bibpunct{(}{)}{;}{a}{,}{,}
+\newcommand{\usd}{\$}
+\setlength{\emergencystretch}{3em}
+
+\title{Where Does FTR Profit Come From?\\[4pt]
+\large Attributing MISO Financial Transmission Right Profits to Transmission Constraints with Public Data}
+\author{Shuchen He\\Massachusetts Institute of Technology}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Holders of monthly FTR obligations in MISO collected \$199.6 million more in day-ahead congestion payments than they paid at auction over 2021--2024. We ask which transmission constraints this money came from. We estimate each node's exposure to each constraint from public prices with a rolling ridge regression and link auction constraints to day-ahead constraints through an outage-code dictionary. The estimated map predicts auction prices at held-out nodes with $R^2 = 0.973$ and accounts for 95.4\% of what buyers paid. Constraints that bound in the previous year contribute \$42.7 million (21\%), not significantly different from zero. The other \$157.0 million (79\%) comes from congestion the past year did not show, and it is positive in 88\% of months. We read this as payment for network surprises.
+\end{abstract}
+
+\section{Motivation and problem statement}
+
+An FTR pays the difference in the day-ahead (DA) congestion price between two nodes over the hours it covers. Rights are sold at auction beforehand, so if the auction priced them at expected value, buyers would earn nothing on average. They earn a lot. Auction prices sit below later payoffs in New York \citep{bartholomew2003,adamson2010,leslie2021}, Ontario \citep{olmstead2018}, California \citep{baltaduonis2017} and PJM \citep{opgrand2022,parsons2020}. MISO is no exception: on the monthly obligations we study, buyers paid \$536.4 million at auction in 2021--2024 and received \$736.0 million in DA payments, a target profit of \$199.6 million.
+
+Explanations include thin liquidity \citep{olmstead2018}, the supply of rights through allocation \citep{opgrand2022} and the structure of the auction itself \citep{deng2010}. The operators point to the network. The auction clears on one network model for the whole month, built from outages known at auction time, while the DA market re-solves every hour on that hour's grid. MISO's market monitor attributes FTR funding problems to ``discrepancies between the modeling of transmission constraints and outages in the FTR auctions and the day-ahead market'' \citep{potomac2025}, and MISO gives the same reasons \citep{misoka}. \citet{trieschman2026} show on a test network that such mismatch produces underfunding without any strategic bidding. Nobody has measured this on a real system, because the network is confidential. MISO publishes nodal congestion prices and binding-constraint shadow prices for both markets, but not the shift factors that connect them, and the two markets name constraints differently.
+
+The published quantities are linked by a linear relation. In a DC model, the congestion component at node $n$ in hour $h$, relative to a reference hub, is
+\begin{equation}
+  y_{nh} = \textstyle\sum_k B_{kn}\, \mu_{kh},
+  \label{eq:mcc}
+\end{equation}
+where $\mu_{kh}$ is the shadow price of constraint $k$ and $B_{kn}$ is the node's shift factor \citep{hogan1992}. Both $y$ and $\mu$ are public, so $B$ can be estimated by regression, as in work on recovering grid topology from prices \citep{kekatos2014,kekatos2016,birge2017}. With exposures $e_{ik}$ for each awarded path $i$, its profit splits exactly into
+\begin{equation}
+  Y_i - P_i = \textstyle\sum_k e_{ik}\left(S_k - \lambda^A_k\right) + M_i ,
+  \label{eq:identity}
+\end{equation}
+where $Y_i$ is the DA payoff, $P_i$ the auction price, $S_k$ the constraint's DA shadow price summed over delivery hours, $\lambda^A_k$ its auction price and $M_i$ the payoff the map does not reach. We ask: \emph{which constraints contribute to FTR profit in MISO, and by how much? And what do the constraints that contribute the most have in common?}
+
+\section{Model}
+
+\paragraph{Data and network map.} We use public MISO reports: hourly DA prices and congestion components, DA binding constraints with shadow prices and IDs, and monthly auction results (nodal prices, binding constraints with marginal costs, awards), for delivery months January 2021 to December 2024 in peak and off-peak classes. For delivery month $m$ we take the twelve months $m-13$ to $m-2$, which ends before the auction is held. A node enters if it is priced in every hour, and a constraint enters if it binds at least once. This gives 2,199--2,363 nodes and 1,818--2,224 constraint IDs per window, and keeps 96.3\% of awarded MW. We fit equation~\eqref{eq:mcc} by ridge regression with $\lambda=10^4$, relative to Indiana Hub, without an intercept. The penalty keeps the coefficients of rarely binding constraints stable. A path from $o_i$ to $v_i$ has exposure $e_{ik} = \hat B_{kv_i} - \hat B_{ko_i}$. We assume the auction uses the same shift factors as the DA market at auction time, and test this below.
+
+\paragraph{Linking.} The auction names a constraint by device, type and outage code; the DA market uses a numeric ID. Some auction rows print the DA ID in the device name, for example \texttt{334112:RAUN-FT\_CAL FLO BEAVERCRFBC-GIMES} with outage code \texttt{MEC34112}. These rows link directly and also tell us what the code means: \texttt{MEC34112} is the loss of Beaver Creek--Grimes 345~kV. Collecting such pairs gives a dictionary of 916 outage codes, built point in time, which links rows without an ID. When only the line matches, the price goes to that line's most active DA constraint. Printed IDs link 68.0\% of the auction's marginal cost, the dictionary 8.8\% and line matches 9.4\%. Most of the remaining 13.8\% is on devices that never appear in DA, so they cannot have paid anything. A constraint the auction does not list is not missing from its model. The auction expected it not to bind and priced it at zero, so $\lambda^A_k = 0$. Appendix~\ref{app:linking} gives the rules and Figure~\ref{fig:links} the shares by year.
+
+\paragraph{Robustness: the map is not noise.} Equation~\eqref{eq:identity} holds for any $B$, so the split is only meaningful if the map is close to the real network. We check this against the auction, which the map was never fitted to. Regressing auction nodal prices on the estimated exposures and predicting held-out nodes gives an average $R^2$ of 0.973 over 96 class-months. Holding out whole utility areas gives 0.884. Shuffling the map within utility areas, which keeps regional averages, cuts it to 0.403 (Figure~\ref{fig:fit}). Without any fitting, the published auction marginal costs and our exposures reproduce \$511.9 million of the \$536.4 million buyers paid (95.4\%) and \$594.1 million of the \$736.0 million DA payoff (80.7\%). A shuffled map reproduces 21\% and 15\%. The results hold for ridge penalties from 10 to $10^5$ (Appendix~\ref{app:robust}). The map carries real information about the shift factors of both markets.
+
+\section{Results}
+
+We sort each DA constraint by its history in the estimation window. A constraint is \emph{seen} if it bound in the window. Seen constraints are grouped by the number of months with at least ten binding hours: persistent (8 or more), regular (4--7) and sporadic (fewer than 4). Everything else is \emph{unseen}: new constraint IDs priced by the auction and new contingencies on known lines, which borrow the exposure of the line's most active constraint,\footnote{A constraint ID that did not bind in the window has no row in $\hat B$, so we have no estimated shift factor for it. If its monitored line has other constraints in the window, we use the row of the one with the largest total absolute shadow price. A new contingency on a line changes the shift factors only somewhat, since the flow is monitored on the same branch, so this is a line-level approximation. The first group (``priced by the auction'') covers new IDs on lines where the auction priced at least one constraint that month. Their auction price $\lambda^A_k$ is nonzero only when an auction row links to that exact ID. If the line has no constraint in the window, there is nothing to borrow, and the payoff falls into $M$.} and $M$, the payoff the map cannot reach. Table~\ref{tab:main} and Figure~\ref{fig:attr} give the split. The $t$-statistics test whether monthly profit per MWh has mean zero (Newey--West, 3 lags).
+
+\begin{table}[!htb]
+  \centering
+  \caption{Target profit by constraint group, 2021--2024 (MW-weighted).}
+  \label{tab:main}
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    Group & \$M & Share & $t$ & Months $>0$ \\
+    \midrule
+    Seen, persistent & 15.8 & 8\% & 0.84 & 56\% \\
+    Seen, regular & 18.9 & 9\% & 1.49 & 52\% \\
+    Seen, sporadic & 8.0 & 4\% & 0.61 & 50\% \\
+    \textbf{All seen} & \textbf{42.7} & \textbf{21\%} & \textbf{1.21} & \textbf{56\%} \\
+    \midrule
+    New constraint ID, priced by the auction & 7.3 & 4\% & 1.24 & 56\% \\
+    New contingency on a known line & 32.2 & 16\% & 4.29 & 92\% \\
+    Not reached by the map ($M$) & 117.5 & 59\% & 5.42 & 83\% \\
+    \textbf{All unseen} & \textbf{157.0} & \textbf{79\%} & \textbf{6.36} & \textbf{88\%} \\
+    \midrule
+    Total & 199.6 & 100\% & 4.35 & 77\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/fig_attribution.pdf}
+  \caption{Target profit by constraint group with $t$-statistics. Blue: seen in the estimation window. Orange: unseen.}
+  \label{fig:attr}
+\end{figure}
+
+\paragraph{Seen congestion is priced about right.} Constraints with a binding history earn \$42.7 million, 21\% of the total, positive in just over half of the months. No history group is distinguishable from zero, including the persistent constraints bidders know best. The seen profit is also concentrated in 2021 (\$47.3 million), followed by \$2.9, \$1.4 and $-\$9.0$ million.
+
+\paragraph{Unseen congestion is where the money is.} Unseen congestion earns \$157.0 million ($t = 6.36$), positive in 88\% of months and \$28--48 million in every year (Figure~\ref{fig:cum}). Most of it is $M$. The map explains 95.4\% of the auction charge but only 80.7\% of the DA payoff, lower in every year (Figure~\ref{fig:cov}), so $M$ is the \$141.9 million of missed payoff less \$24.5 million of unassigned charge. The auction charges for the network the map describes, and the DA market pays for a larger one.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/fig_cumulative.pdf}
+  \caption{Cumulative target profit from seen and unseen congestion, 2021--2024.}
+  \label{fig:cum}
+\end{figure}
+
+To see what the missed payoff contains, we refit the map on the delivery month itself, after the fact (Table~\ref{tab:refit}). More than half, \$75.7 million, lands on lines with no constraint in the estimation window: equipment that bound in DA with no record in the previous year. It is positive in 98\% of months and \$17.8--20.2 million each year. New constraint IDs add \$28.0 million and new contingencies on known lines \$12.3 million. Shift-factor changes on seen constraints add only \$24.0 million, not significant.
+
+\begin{table}[!htb]
+  \centering
+  \caption{The \$141.9 million of missed DA payoff, after refitting the map on the delivery month.}
+  \label{tab:refit}
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Source & \$M & $t$ & Months $>0$ \\
+    \midrule
+    Lines with no constraint in the window & 75.7 & 7.46 & 98\% \\
+    New constraint IDs on auction-priced lines & 28.0 & 5.59 & 88\% \\
+    New contingency on a known line & 12.3 & 1.73 & 67\% \\
+    Shift-factor change, seen constraints & 24.0 & 1.49 & 63\% \\
+    Remainder & 2.0 & & \\
+    \midrule
+    Total missed payoff & 141.9 & 6.32 & 92\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Interpretation: network surprises.} This matches the account of the market monitor and MISO. The auction prices the network as modeled at auction time. When a constraint it did not expect binds in DA, because an outage was reported late or equipment returned in a different configuration, the auction charged nothing for it and rights exposed to it collect the full payoff. The unseen profit is steady, as a regular flow of outages would produce, and its largest piece is on equipment no history of DA prices could have priced.
+
+\section{Discussion and caveats}
+
+The main finding is that seen constraints net close to zero while unseen congestion carries most of the profit. Below we take the natural objections to this finding in turn and explain why none of them overturns it.
+
+\paragraph{$M$ is not a linking failure.} One might worry that $M$ simply collects auction charges we failed to link. Unlinked rows do hold 13.8\% of auction marginal cost. But a dropped auction price would show up as unassigned \emph{charge}, and the map leaves only \$24.5 million of charge unassigned, against \$141.9 million of missed DA \emph{payoff}. Most of the unlinked cost is also on devices that never appear in DA, so those constraints never paid out. Better linking could only push $M$ up, not explain it away.
+
+\paragraph{$M$ is not an artifact of ridge shrinkage.} Ridge pulls the exposures of rarely binding constraints toward zero, which could in principle move payoff from seen constraints into $M$. If that were driving the result, weakening the penalty would move money out of $M$. Cutting $\lambda$ by four orders of magnitude, from $10^5$ to 10, keeps $M$ between \$105.9 and \$122.2 million and seen profit between \$30.1 and \$44.9 million, with held-out $R^2$ between 0.972 and 0.977 (Table~\ref{tab:lambda}). The refit tells the same story from the other side: when the map is re-estimated on the delivery month itself, only \$24.0 million of the missed payoff moves onto seen constraints, and that amount is not significant.
+
+\paragraph{Errors in individual shift factors do not drive the split.} A good price fit does not guarantee that every $e_{ik}$ is right, and we make no claims about single constraints. Our conclusions rest on sums over thousands of constraint-months and millions of awarded MW, where coefficient errors largely cancel. The test that matters is in dollars: using the auction's own published prices, which the regression never saw, the map reproduces 95.4\% of what buyers paid. A map with wrong shift factors could not do this. The shuffled map shows the contrast. It also leaves seen constraints near zero, but it explains only 21\% of the charge, so its split carries no information (Table~\ref{tab:placebo}). The real map's split is informative because its coverage is high.
+
+\paragraph{Borrowed exposures do not affect the seen versus unseen split.} New contingencies use the shift factors of the most active constraint on the same line. This is an approximation, but both groups that rely on it are unseen. If the borrowed exposures were wrong, their \$39.5 million would move into $M$, and the unseen total of \$157.0 million would be unchanged.
+
+\paragraph{Scope.} Three limits are worth stating. Seen profit near zero is what a competitive auction would produce, but it is not a proof of competition, since offsetting mispricings could hide inside the sum. Reading $M$ as network change fits the pattern and the operators' own account, and the natural next step is to match the largest unseen payoffs to dated outage records. Finally, this is an accounting of realized payoffs, not a forecast, and it measures target profit before funding shortfalls.
+
+\section{Conclusion}
+
+Public MISO data are enough to rebuild the network well enough to attribute FTR profit to constraints. Familiar constraints contribute a fifth of the \$199.6 million, which is not distinguishable from zero. Four fifths comes from congestion the past year did not show, month after month, and the largest piece is on equipment with no binding history. This puts a number on what MISO and its market monitor describe in words: about \$39 million a year flows to rights holders because the auction cannot see the outages and topology changes the DA market sees.
+
+\begin{thebibliography}{99}
+\bibitem[Adamson et~al.(2010)]{adamson2010} Adamson, S., T. Noe and G. Parker (2010). Efficiency of financial transmission rights markets in centrally coordinated periodic auctions. \emph{Energy Economics} 32(4), 771--778.
+\bibitem[Baltaduonis et~al.(2017)]{baltaduonis2017} Baltaduonis, R., S. Bonar, J. Carnes and E. Mastrangelo (2017). Risk and abnormal returns in markets for congestion revenue rights. \emph{Journal of Energy Markets} 10(3), 35--57.
+\bibitem[Bartholomew et~al.(2003)]{bartholomew2003} Bartholomew, E. S., A. S. Siddiqui, C. Marnay and S. S. Oren (2003). The New York transmission congestion contract market: Is it truly working efficiently? \emph{The Electricity Journal} 16(9), 14--24.
+\bibitem[Birge et~al.(2017)]{birge2017} Birge, J. R., A. Horta\c{c}su and J. M. Pavlin (2017). Inverse optimization for the recovery of market structure from market outcomes: An application to the MISO electricity market. \emph{Operations Research} 65(4), 837--855.
+\bibitem[Deng et~al.(2010)]{deng2010} Deng, S.-J., S. Oren and A. P. Meliopoulos (2010). The inherent inefficiency of simultaneously feasible financial transmission rights auctions. \emph{Energy Economics} 32(4), 779--785.
+\bibitem[Hoerl and Kennard(1970)]{hoerl1970} Hoerl, A. E. and R. W. Kennard (1970). Ridge regression: Biased estimation for nonorthogonal problems. \emph{Technometrics} 12(1), 55--67.
+\bibitem[Hogan(1992)]{hogan1992} Hogan, W. W. (1992). Contract networks for electric power transmission. \emph{Journal of Regulatory Economics} 4, 211--242.
+\bibitem[Kekatos and Giannakis(2014)]{kekatos2014} Kekatos, V. and G. B. Giannakis (2014). Grid topology identification using electricity prices. \emph{Proceedings of the IEEE PES General Meeting}. arXiv:1312.0516.
+\bibitem[Kekatos et~al.(2016)]{kekatos2016} Kekatos, V., G. B. Giannakis and R. Baldick (2016). Online energy price matrix factorization for power grid topology tracking. \emph{IEEE Transactions on Smart Grid}.
+\bibitem[Leslie(2021)]{leslie2021} Leslie, G. (2021). Who benefits from ratepayer-funded auctions of transmission congestion contracts? Evidence from New York. \emph{Energy Economics} 93, 105025.
+\bibitem[MISO(n.d.)]{misoka} MISO (n.d.). FTR funding and revenue adequacy in MISO. Knowledge Base article KA-01198.
+\bibitem[Newey and West(1987)]{newey1987} Newey, W. K. and K. D. West (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. \emph{Econometrica} 55(3), 703--708.
+\bibitem[Olmstead(2018)]{olmstead2018} Olmstead, D. E. H. (2018). Ontario's auction market for financial transmission rights: An analysis of its efficiency. \emph{The Energy Journal} 39(1), 235--252.
+\bibitem[Opgrand et~al.(2022)]{opgrand2022} Opgrand, J., P. V. Preckel, D. J. Gotham and A. L. Liu (2022). Price formation in auctions for financial transmission rights. \emph{The Energy Journal} 43(3), 33--57.
+\bibitem[Parsons(2020)]{parsons2020} Parsons, J. E. (2020). Analysis of PJM's ARR/FTR market design and reform options. Memorandum to the PJM Consumer Advocates.
+\bibitem[Potomac Economics(2025)]{potomac2025} Potomac Economics (2025). \emph{2024 State of the Market Report for the MISO Electricity Markets}. Independent Market Monitor for MISO.
+\bibitem[Trieschman and Amin(2026)]{trieschman2026} Trieschman and Amin (2026). Structural misalignment in financial transmission rights. arXiv:2604.17586.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Data and sample}
+\label{app:data}
+
+\paragraph{Reports.} We use MISO's hourly DA locational marginal price archives (with the congestion component), the historical DA binding-constraint reports (constraint ID, name, monitored branch, contingency description and shadow price), and the monthly FTR auction results (nodal clearing prices by class, binding constraints with device name, device type, outage code and marginal cost, and awards by source, sink, class and MW). For April 24--25, 2023, missing node-hours in the archive are filled from the daily DA files, after checking that all overlapping values agree.
+
+\paragraph{Contracts and profit.} We keep obligations awarded for a single delivery month and class. For path $i$ with $q_i$ MW, the payoff per MW is $Y_i = \sum_{h\in\mathcal H}(y_{v_i h} - y_{o_i h})$ over the class hours of the month, and $P_i$ is the clearing price per MW. Dollar totals are $\sum_i q_i(Y_i - P_i)$. Profit is target profit, before funding shortfalls, fees and collateral costs. Identical awards are summed and self-paths dropped.
+
+\paragraph{Sample facts.} Table~\ref{tab:sample} summarizes the windows and the sample.
+
+\begin{table}[h]
+  \centering
+  \caption{Sample summary, 48 delivery months.}
+  \label{tab:sample}
+  \begin{tabular}{lr}
+    \toprule
+    Nodes per window & 2,199--2,363 \\
+    DA constraint IDs per window & 1,818--2,224 \\
+    Awarded MW kept (both endpoints in the map), mean & 96.3\% \\
+    Auction binding-constraint rows per class-month, mean & 596 \\
+    \quad of which carry a printed DA ID & 146 \\
+    Auction charge, kept paths & \$536.4M \\
+    DA payoff, kept paths & \$736.0M \\
+    Target profit, kept paths & \$199.6M \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Estimation details}
+\label{app:estimation}
+
+The regression in equation~\eqref{eq:mcc} pools both classes and all hours of the window. Shadow prices are signed as reported in the DA constraint report, and node congestion components are measured against Indiana Hub, so the hub's column of $\hat B$ is zero. The design matrix is sparse, since most constraints are zero in most hours. Every node shares the same Gram matrix $X^\top X + \lambda I$, so one Cholesky factorization solves all nodes at once. The penalty $\lambda = 10^4$ applies to the unscaled sum of squares and was fixed before this analysis. Ridge regression \citep{hoerl1970} is the simplest estimator that stays stable when constraints bind rarely or together. We do not impose bounds on the shift factors, because composite flowgates and changing contingencies make a universal physical bound hard to justify.
+
+\section{Linking rules and examples}
+\sloppy
+\label{app:linking}
+
+Each auction row of class $c$ in the auction for month $m$ is linked in the following order.
+
+\begin{enumerate}
+\item \textbf{Printed ID.} The device name has the form \texttt{<digits>:<name>} and the digits are a DA constraint ID. Example: \texttt{334112:RAUN-FT\_CAL FLO BEAVERCRFBC-GIMES}, outage code \texttt{MEC34112}.
+\item \textbf{Line plus outage code.} The device matches a DA monitored branch, and the outage code translates through the dictionary to the contingency of one of that branch's DA constraints. Example: line \texttt{PRES\_TIBB\_1558 A} with code \texttt{AMI34108}, which the dictionary translates to ``Aster--Commodore 345 (4513).'' This resolves to DA constraint 396264, ``PRES -- TIBB 138 FLO ASTER -- COMMODORE 345.'' If several DA IDs match (renumbered duplicates), we use the most recently seen one.
+\item \textbf{Line only.} The device matches a DA branch but the outage code does not resolve. The price goes to the line's representative constraint: the window constraint on that line with the largest total absolute shadow price. Rows on the same line have similar exposures, so this is a reasonable line-level approximation.
+\item \textbf{Not linked.} No device match.
+\end{enumerate}
+
+\paragraph{The dictionary.} Rows of type 1 carry both the DA ID and the auction's outage code. Mapping each code to the most common DA contingency text among its linked IDs gives the dictionary. Over 2020--2024 it contains 916 codes. The median code maps to the same DA contingency every time, and 99\% of codes map to their most common contingency at least 80\% of the time. The auction code \texttt{BASE CASE} corresponds to the DA contingency \texttt{ACTUAL}. In the analysis the dictionary is point in time: for month $m$ it uses auction files up to $m$ and DA names known by then.
+
+\paragraph{Unlinked marginal cost.} Of the 13.8\% of auction marginal cost left unlinked, about 9.4 points are on devices that never appear in any DA constraint name in 2020--2024, about 1.5 points are numbered flowgates, and about 2.3 points are DA devices named differently in the two systems, mostly transformers.
+
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/fig_links.pdf}
+  \caption{Share of the auction's marginal cost linked to a DA constraint, by method and year (mean over class-months).}
+  \label{fig:links}
+\end{figure}
+
+\paragraph{Auction prices.} The auction reports a marginal cost $\mathrm{MC}$ in \usd/MW for each binding constraint. In DA sign, the auction price of constraint $k$ is $\lambda^A_k = -\sum \mathrm{MC}$ over the rows linked to $k$. A constraint with no linked row has $\lambda^A_k = 0$.
+
+\section{Robustness checks}
+\label{app:robust}
+
+\paragraph{Auction price test.} For each auction and class, constraints are ranked by total absolute shadow price in the window. The predictors at each node are its estimated exposures to the top 200. The target is the node's auction price relative to Indiana Hub. We fit a ridge regression without intercept, with penalty equal to 1\% of the mean diagonal of the training Gram matrix, in five folds formed by a hash of the node name. Path predictions are differences of held-out node predictions. The coefficients from this regression are used only for this test and never enter equation~\eqref{eq:identity}. Table~\ref{tab:fit} reports the results, together with two placebo maps: node columns shuffled within each utility area, and shuffled across all nodes.
+
+\begin{table}[h]
+  \centering
+  \caption{Held-out fit of auction prices, mean over 96 class-months. MAE in \usd/MWh.}
+  \label{tab:fit}
+  \begin{tabular}{lrrrr}
+    \toprule
+    & \multicolumn{2}{c}{Held-out nodes} & Whole areas & Paths (MW-wtd) \\
+    Map & $R^2$ & MAE & $R^2$ & $R^2$ \\
+    \midrule
+    Estimated & 0.973 & 0.44 & 0.884 & 0.704 \\
+    Shuffled within area & 0.403 & 2.36 & $-0.059$ & $-2.108$ \\
+    Shuffled across all nodes & $-0.138$ & 4.46 & $-0.215$ & $-1.851$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_fit.pdf}
+  \caption{Predicting auction nodal prices at held-out nodes. Left: June 2022 peak auction, estimated map and map shuffled within utility areas. Right: mean held-out $R^2$ over 96 class-months.}
+  \label{fig:fit}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/fig_coverage.pdf}
+  \caption{Share of the auction charge and of the DA payoff explained by the estimated map, by year. Shares above 100\% can occur because the attributed amount is a signed sum.}
+  \label{fig:cov}
+\end{figure}
+
+\paragraph{Ridge penalty.} Table~\ref{tab:lambda} repeats the full attribution for five penalties. The seen total is the sum of the six seen groups at each penalty.
+
+\begin{table}[h]
+  \centering
+  \caption{Attribution under different ridge penalties (\$M unless noted).}
+  \label{tab:lambda}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    $\lambda$ & 10 & $10^2$ & $10^3$ & $10^4$ & $10^5$ \\
+    \midrule
+    Missed DA payoff & 141.2 & 126.1 & 128.9 & 141.9 & 157.2 \\
+    $M$ & 109.7 & 105.9 & 110.9 & 117.5 & 122.2 \\
+    Seen constraints & 30.1 & 40.9 & 44.0 & 42.7 & 44.9 \\
+    Auction charge explained & 94.1\% & 96.2\% & 96.6\% & 95.4\% & 93.5\% \\
+    Held-out node $R^2$ & 0.972 & 0.972 & 0.972 & 0.973 & 0.977 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Shuffled map.} Table~\ref{tab:placebo} runs the complete attribution with the shuffled maps, averaged over five random draws. A fake map also leaves seen constraints near zero and most profit in $M$, but it explains almost none of the money. The split is informative only together with the coverage of the real map.
+
+\begin{table}[h]
+  \centering
+  \caption{Attribution with the estimated map and with shuffled maps (mean of five draws).}
+  \label{tab:placebo}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    & Seen & Unseen & $M$ & Charge & Payoff \\
+    Map & (\$M) & (\$M) & (\$M) & explained & explained \\
+    \midrule
+    Estimated & 42.7 & 157.0 & 117.5 & 95.4\% & 80.7\% \\
+    Shuffled within area & $-4.9$ & 204.6 & 199.3 & 20.6\% & 15.1\% \\
+    Shuffled across all nodes & 15.0 & 184.6 & 176.9 & $-0.5$\% & 2.7\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{By year.} Table~\ref{tab:year} shows that the pattern holds in every year.
+
+\begin{table}[h]
+  \centering
+  \caption{Profit, its split and coverage by year (\$M).}
+  \label{tab:year}
+  \begin{tabular}{lrrrr}
+    \toprule
+    & 2021 & 2022 & 2023 & 2024 \\
+    \midrule
+    Target profit & 75.2 & 50.7 & 37.3 & 36.5 \\
+    Seen constraints & 47.3 & 2.9 & 1.4 & $-9.0$ \\
+    Unseen congestion & 27.9 & 47.8 & 35.8 & 45.5 \\
+    \quad of which $M$ & 14.5 & 34.1 & 26.2 & 42.7 \\
+    Auction charge explained & 87.1\% & 95.2\% & 105.6\% & 93.2\% \\
+    DA payoff explained & 84.4\% & 82.5\% & 87.1\% & 67.5\% \\
+    Missed payoff, lines with no window history (refit) & 19.5 & 20.2 & 18.1 & 17.8 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Weighting and test statistics}
+\label{app:weights}
+
+All dollar totals are sums of MW times profit per MW over kept paths. For the $t$-statistics, each group's dollars in a month are divided by the month's total awarded MWh (both classes), which gives a monthly series in \usd/MWh. We test whether its mean is zero using Newey--West standard errors with three lags \citep{newey1987}, and we report the share of the 48 months in which it is positive. Held-out $R^2$ at the node and area level is unweighted. Path $R^2$ is weighted by awarded MW. Link shares are weighted by auction marginal cost.
+
+\end{document}

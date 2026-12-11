@@ -38,6 +38,7 @@ The [replication guide](docs/reproduction.md) covers acquisition, historical inp
 | [research](research) | Configuration and saved estimates |
 | [scripts](scripts) and [tests](tests) | Acquisition, reconciliation, figure builds and validation |
 | [report/Submission](report/Submission) | MISO audit scripts and reference estimates |
+| [report/attribution](report/attribution) | Standalone paper on where FTR profit comes from, with figure script and supporting tables |
 | [report/FinalEvidence](report/FinalEvidence) | Paired inference, Texas2k dispatch and sensitivity recovery |
 | [poster](poster) | Presentation data and exhibits |
 | [results](results) | Frozen v0.1 benchmark for the two original top-level scripts |
