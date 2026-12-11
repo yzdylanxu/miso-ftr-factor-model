@@ -43,7 +43,7 @@ Midcontinent Independent System Operator, \href{https://www.misoenergy.org/marke
 \subsection{Linking and validation}
 We use an explicit DA ID where available. Rows containing both that ID and a contingency code supply a dictionary of outage descriptions, built from auction files through the auction being analyzed and DA names available by then. Matching on device and translated contingency is the second choice. Where only a line matches, its representative ID has the largest cumulative absolute shadow price in the training window. We use the same fallback for a new contingency on a known line. A new ID has no row in the map, so it borrows the row of its line's most active constraint in the window; without one, the payment stays in $M$. An auction can price a line without pricing a given ID; that ID then has $\bar\mu^{\rm A}_k=0$.
 
-For auction validation we rank constraints by cumulative absolute training shadow prices within each time class. At each location, the predictors are that location's estimated sensitivities to the top 200 constraints. The target is $-(\phi_n-\phi_{\rm hub})$. For each fold we regress this target on the map without intercept, with penalty equal to 1\% of the mean diagonal of the training Gram matrix. Predicted path prices are differences of held-out nodal predictions. The auction-implied regression coefficients never enter the profit identity.
+{\sloppy\lead{Example.}The auction row \texttt{334112:RAUN-FT\_CAL FLO BEAVERCRFBC-GIMES} with outage code \texttt{MEC34112} prints DA ID 334112, so it links directly. It also tells us that \texttt{MEC34112} means the loss of Beaver Creek--Grimes 345~kV. Another row, on line \texttt{PRES\_TIBB\_1558 A}, prints no ID, but its code \texttt{AMI34108} translates to the outage of Aster--Commodore 345~kV. That matches DA constraint 396264, ``PRES--TIBB 138 FLO ASTER--COMMODORE 345,'' which receives the row's marginal cost.\par}
 
 \begin{center}\begin{minipage}{\linewidth}
 \captionof{table}{\textbf{Most auction marginal cost links by printed ID.} Percent of auction marginal cost, mean over class-months.}\label{tab:links}
@@ -66,7 +66,7 @@ The split in Section~\ref{sec:money} means something only if the map describes t
 
 \src{MISO DA and auction reports. Authors' linked-auction fit and group totals, \texttt{E\_benchmark.csv} and \texttt{A2\_group\_dollars\_with\_U\_split.csv}.}\end{minipage}\end{center}
 
-Each reconstruction uses other locations' prices from the same auction. The MW-weighted path score is 0.704, as endpoint differences remove common movements.
+For auction validation we rank constraints by cumulative absolute training shadow prices within each time class. At each location, the predictors are that location's estimated sensitivities to the top 200 constraints. The target is $-(\phi_n-\phi_{\rm hub})$. For each fold we regress this target on the map without intercept, with penalty equal to 1\% of the mean diagonal of the training Gram matrix. Predicted path prices are differences of held-out nodal predictions. The auction-implied regression coefficients never enter the profit identity. Each reconstruction uses other locations' prices from the same auction. The MW-weighted path score is 0.704, as endpoint differences remove common movements.
 
 \begin{center}\begin{minipage}{\linewidth}
 \includegraphics[width=.96\linewidth]{figures/attribution.pdf}
@@ -77,7 +77,22 @@ Each reconstruction uses other locations' prices from the same auction. The MW-w
 The map reproduces less of the DA payment than of the auction charge in every year, and the gap is widest in 2024 (68\% against 93\%). The seen line rises in 2021 and is flat afterward: seen constraints earn \$47.3 million in 2021 and \$2.9, \$1.4 and $-\$9.0$ million in the next three years, while unseen congestion earns \$27.9, \$47.8, \$35.8 and \$45.5 million.
 
 \subsection{Seen and unseen congestion}
-Seen constraints are grouped by their months with at least ten binding hours in the window (Table~\ref{tab:groups}). Refitting the map on the delivery month, after the fact, shows what the missed payments contain (Table~\ref{tab:refit}): more than half is on equipment with no binding record in the window.
+Refitting the map on the delivery month, after the fact, shows what the missed payments contain (Table~\ref{tab:refit}): more than half is on equipment with no binding record in the window. Seen constraints are grouped by their months with at least ten binding hours in the window (Table~\ref{tab:groups}).
+
+\begin{center}\begin{minipage}{\linewidth}
+\captionof{table}{\textbf{Most missed payments are on lines with no binding history.} Missed DA payments after refitting the map on the delivery month.}\label{tab:refit}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Source & \$M & $t$ & Months $>0$\\\midrule
+Lines with no constraint in the window & 75.7 & 7.46 & 98\%\\
+New constraint IDs on auction-priced lines & 28.0 & 5.59 & 88\%\\
+New contingency on a known line & 12.3 & 1.73 & 67\%\\
+Shift-factor change, seen constraints & 24.0 & 1.49 & 63\%\\
+Remainder & 2.0 & & \\\midrule
+Total missed payments & 141.9 & 6.32 & 92\%\\
+\bottomrule
+\end{tabular*}
+\src{Delivery-month refit, \texttt{M\_oracle\_base\_tstats.csv}.}\end{minipage}\end{center}
 
 \begin{center}\begin{minipage}{\linewidth}
 \captionof{table}{\textbf{Seen constraints net close to zero; unseen congestion is positive in most months.} 2021--24. Monthly dollars per awarded MWh; Newey--West $t$, three lags.}\label{tab:groups}
@@ -96,21 +111,6 @@ Total & 199.6 & 100\% & 4.35 & 77\%\\
 \bottomrule
 \end{tabular*}
 \src{\texttt{A2\_group\_dollars\_with\_U\_split.csv} and \texttt{report/attribution/tables}.}\end{minipage}\end{center}
-
-\begin{center}\begin{minipage}{\linewidth}
-\captionof{table}{\textbf{Most missed payments are on lines with no binding history.} Missed DA payments after refitting the map on the delivery month.}\label{tab:refit}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
-\toprule
-Source & \$M & $t$ & Months $>0$\\\midrule
-Lines with no constraint in the window & 75.7 & 7.46 & 98\%\\
-New constraint IDs on auction-priced lines & 28.0 & 5.59 & 88\%\\
-New contingency on a known line & 12.3 & 1.73 & 67\%\\
-Shift-factor change, seen constraints & 24.0 & 1.49 & 63\%\\
-Remainder & 2.0 & & \\\midrule
-Total missed payments & 141.9 & 6.32 & 92\%\\
-\bottomrule
-\end{tabular*}
-\src{Delivery-month refit, \texttt{M\_oracle\_base\_tstats.csv}.}\end{minipage}\end{center}
 
 \subsection{Ridge weight and shuffled maps}
 Ridge could move payments from rarely binding seen constraints into $M$, but weakening it by four orders of magnitude leaves both nearly unchanged (Table~\ref{tab:lambda}). A shuffled map also leaves seen constraints near zero but reproduces almost none of the money, so its split carries no information (Table~\ref{tab:placebo}).
