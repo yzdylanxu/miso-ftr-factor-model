@@ -41,7 +41,7 @@ The signed line dual stored by SciPy is the sum of lower and upper bound margina
 ## Exhibit sources
 
 - Figure 1 diagrams the model inputs. Figure 2 uses report/Submission/dispatch.csv and the three-bus solver in audit.py. Both drawings are editable TikZ.
-- Figure 3 uses E_benchmark.csv and A2_group_dollars_with_U_split.csv in report/Submission/evidence. S_coverage.csv and the historical columns of M_oracle_summary.csv support the accounting checks.
+- Figures 4 and 5 (Appendix A) use E_benchmark.csv and A2_group_dollars_with_U_split.csv in report/Submission/evidence, and monthly_seen_unseen_M.csv in report/attribution/tables. S_coverage.csv and the historical columns of M_oracle_summary.csv support the accounting checks.
 - Figure 4 uses poster/data/cvar-frontier.csv and report/Submission/annual_stress.csv, dependence.csv and paired.csv. Rebuild Figures 3 and 4 with the module report.Submission.figures. Its PDFs go into report/Final/figures. Copy the regenerated recovery.pdf from work/texas to report/Final/figures for Figure 5.
 - Table 1 records the experimental design. Table 2 uses report/Submission/same_paths.csv and poster/data/pricing.csv. Table 3 uses research/risk-checks-monthly.csv and research/cvar-monthly.csv through check.py. Figure 5 and Table 4 use the Texas scripts and outputs in this supplement.
 - Compile report/Final/main.tex with pdfLaTeX using latexmk -pdf -halt-on-error main.tex in report/Final. The Overleaf ZIP contains only manuscript sources and vector plots.

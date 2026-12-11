@@ -39,12 +39,110 @@ Midcontinent Independent System Operator, \href{https://www.misoenergy.org/marke
 
 \clearpage\sheet{appendixA}
 \appendix
-\section{Estimation and optimization details}
-\subsection{Matching and validation}
+\section{Where the money comes from: details}\label{app:money}
+\subsection{Linking and validation}
 We use an explicit DA ID where available. Rows containing both that ID and a contingency code supply a dictionary of outage descriptions, built from auction files through the auction being analyzed and DA names available by then. Matching on device and translated contingency is the second choice. Where only a line matches, its representative ID has the largest cumulative absolute shadow price in the training window. We use the same fallback for a new contingency on a known line. A new ID has no row in the map, so it borrows the row of its line's most active constraint in the window; without one, the payment stays in $M$. An auction can price a line without pricing a given ID; that ID then has $\bar\mu^{\rm A}_k=0$.
 
 For auction validation we rank constraints by cumulative absolute training shadow prices within each time class. At each location, the predictors are that location's estimated sensitivities to the top 200 constraints. The target is $-(\phi_n-\phi_{\rm hub})$. For each fold we regress this target on the map without intercept, with penalty equal to 1\% of the mean diagonal of the training Gram matrix. Predicted path prices are differences of held-out nodal predictions. The auction-implied regression coefficients never enter the profit identity.
 
+\begin{center}\begin{minipage}{\linewidth}
+\captionof{table}{\textbf{Most auction marginal cost links by printed ID.} Percent of auction marginal cost, mean over class-months.}\label{tab:links}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Method & 2021 & 2022 & 2023 & 2024 & All\\\midrule
+Printed DA ID & 71.4 & 70.1 & 68.1 & 62.4 & 68.0\\
+Line and translated outage code & 3.7 & 6.4 & 10.4 & 14.6 & 8.8\\
+Line only & 10.7 & 9.9 & 7.0 & 10.1 & 9.4\\
+Not linked & 14.2 & 13.6 & 14.4 & 12.8 & 13.8\\
+\bottomrule
+\end{tabular*}
+\src{MISO auction and DA constraint reports, \texttt{L1\_link\_status\_mc\_share\_by\_year.csv}.}\end{minipage}\end{center}
+
+\subsection{Fit and coverage}
+The split in Section~\ref{sec:money} means something only if the map describes the real network. Figure~\ref{fig:map} tests it against the auction, which the map was never fitted to.
+\begin{center}\begin{minipage}{\linewidth}
+\includegraphics[width=.96\linewidth]{figures/map.pdf}
+\captionof{figure}{\textbf{The map fits auction prices, and most profit comes from congestion it had not seen.} A averages 96 auction fits in 2021--24, shuffling locations within utility areas. B splits 2021--24 target profit by whether a constraint bound in the estimation window. New IDs borrow their line's exposure.}\label{fig:map}
+
+\src{MISO DA and auction reports. Authors' linked-auction fit and group totals, \texttt{E\_benchmark.csv} and \texttt{A2\_group\_dollars\_with\_U\_split.csv}.}\end{minipage}\end{center}
+
+Each reconstruction uses other locations' prices from the same auction. The MW-weighted path score is 0.704, as endpoint differences remove common movements.
+
+\begin{center}\begin{minipage}{\linewidth}
+\includegraphics[width=.96\linewidth]{figures/attribution.pdf}
+\captionof{figure}{\textbf{Unseen congestion pays in every year, and the map reaches less of the DA payment than of the auction charge.} A accumulates monthly target profit from seen and unseen constraints, 2021--24. B gives the shares of the auction charge and DA payment reproduced without fitting; signed sums can exceed 100\%.}\label{fig:attr}
+
+\src{\texttt{monthly\_seen\_unseen\_M.csv} and \texttt{S\_coverage.csv}.}\end{minipage}\end{center}
+
+The map reproduces less of the DA payment than of the auction charge in every year, and the gap is widest in 2024 (68\% against 93\%). The seen line rises in 2021 and is flat afterward: seen constraints earn \$47.3 million in 2021 and \$2.9, \$1.4 and $-\$9.0$ million in the next three years, while unseen congestion earns \$27.9, \$47.8, \$35.8 and \$45.5 million.
+
+\subsection{Seen and unseen congestion}
+Seen constraints are grouped by their months with at least ten binding hours in the window (Table~\ref{tab:groups}). Refitting the map on the delivery month, after the fact, shows what the missed payments contain (Table~\ref{tab:refit}): more than half is on equipment with no binding record in the window.
+
+\begin{center}\begin{minipage}{\linewidth}
+\captionof{table}{\textbf{Seen constraints net close to zero; unseen congestion is positive in most months.} 2021--24. Monthly dollars per awarded MWh; Newey--West $t$, three lags.}\label{tab:groups}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Group & \$M & Share & $t$ & Months $>0$\\\midrule
+Seen, persistent (8+ active months) & 15.8 & 8\% & 0.84 & 56\%\\
+Seen, regular (4--7) & 18.9 & 9\% & 1.49 & 52\%\\
+Seen, sporadic (under 4) & 8.0 & 4\% & 0.61 & 50\%\\
+\textbf{All seen} & \textbf{42.7} & \textbf{21\%} & \textbf{1.21} & \textbf{56\%}\\\midrule
+New constraint ID, priced by the auction & 7.3 & 4\% & 1.24 & 56\%\\
+New contingency on a known line & 32.2 & 16\% & 4.29 & 92\%\\
+Not reached by the map ($M$) & 117.5 & 59\% & 5.42 & 83\%\\
+\textbf{All unseen} & \textbf{157.0} & \textbf{79\%} & \textbf{6.36} & \textbf{88\%}\\\midrule
+Total & 199.6 & 100\% & 4.35 & 77\%\\
+\bottomrule
+\end{tabular*}
+\src{\texttt{A2\_group\_dollars\_with\_U\_split.csv} and \texttt{report/attribution/tables}.}\end{minipage}\end{center}
+
+\begin{center}\begin{minipage}{\linewidth}
+\captionof{table}{\textbf{Most missed payments are on lines with no binding history.} Missed DA payments after refitting the map on the delivery month.}\label{tab:refit}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Source & \$M & $t$ & Months $>0$\\\midrule
+Lines with no constraint in the window & 75.7 & 7.46 & 98\%\\
+New constraint IDs on auction-priced lines & 28.0 & 5.59 & 88\%\\
+New contingency on a known line & 12.3 & 1.73 & 67\%\\
+Shift-factor change, seen constraints & 24.0 & 1.49 & 63\%\\
+Remainder & 2.0 & & \\\midrule
+Total missed payments & 141.9 & 6.32 & 92\%\\
+\bottomrule
+\end{tabular*}
+\src{Delivery-month refit, \texttt{M\_oracle\_base\_tstats.csv}.}\end{minipage}\end{center}
+
+\subsection{Ridge weight and shuffled maps}
+Ridge could move payments from rarely binding seen constraints into $M$, but weakening it by four orders of magnitude leaves both nearly unchanged (Table~\ref{tab:lambda}). A shuffled map also leaves seen constraints near zero but reproduces almost none of the money, so its split carries no information (Table~\ref{tab:placebo}).
+
+\begin{center}\begin{minipage}{\linewidth}
+\captionof{table}{\textbf{The split does not depend on the ridge weight.}  \$ million unless noted.}\label{tab:lambda}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Ridge weight $\kappa$ & 10 & $10^2$ & $10^3$ & $10^4$ & $10^5$\\\midrule
+Missed DA payments & 141.2 & 126.1 & 128.9 & 141.9 & 157.2\\
+$M$ & 109.7 & 105.9 & 110.9 & 117.5 & 122.2\\
+Seen constraints & 30.1 & 40.9 & 44.0 & 42.7 & 44.9\\
+Auction charge reproduced & 94.1\% & 96.2\% & 96.6\% & 95.4\% & 93.5\%\\
+Held-out nodal $R^2$ & .972 & .972 & .972 & .973 & .977\\
+\bottomrule
+\end{tabular*}
+\src{\texttt{M\_oracle\_summary.csv} and \texttt{M\_oracle\_groups\_by\_lambda.csv}.}\end{minipage}\end{center}
+
+\begin{center}\begin{minipage}{\linewidth}
+\captionof{table}{\textbf{A shuffled map splits the money just as unevenly but reproduces almost none of it.} Means of five draws.}\label{tab:placebo}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Map & Seen \$M & Unseen \$M & $M$ \$M & Charge & Payment\\\midrule
+Estimated & 42.7 & 157.0 & 117.5 & 95.4\% & 80.7\%\\
+Shuffled within area & $-4.9$ & 204.6 & 199.3 & 20.6\% & 15.1\%\\
+Shuffled across all locations & 15.0 & 184.6 & 176.9 & $-0.5$\% & 2.7\%\\
+\bottomrule
+\end{tabular*}
+\src{\texttt{P\_shuffle\_summary.csv}.}\end{minipage}\end{center}
+
+\clearpage\sheet{appendixB}
+\section{Estimation and optimization details}
 \subsection{Scenario construction}
 For a given class, let $d_{si}$ be the mean congestion difference across the relevant hours on historical day $s$. The historical model uses $r_{si}=d_{si}-P_i/H_{ma}$ and $\mu_i=S^{-1}\sum_s r_{si}$. The characteristic model estimates monthly class-specific cross-sectional regressions of $G$ on a constant, observed hourly downside, mean, standard deviation and current price per hour. We cap outcomes and predictors at their cross-sectional first and 99th percentiles and standardize predictors. We estimate on the full eligible class before restricting the optimization to the 400 largest paths by awarded MW.
 
@@ -58,10 +156,10 @@ The first allocation in January 2022 uses eleven monthly coefficient estimates. 
 \subsection{Checks on optimization}
 The six dispatch calls took 0.6--4.0 milliseconds including the first call. Three QP timing windows cover January 2021, June 2023 and December 2025. Respectively 186, 4 and 0 coefficients touch a box face. The LP timing run uses January 2022, June 2023, June 2024 and December 2025. Each month has two classes, two models and seven calls per model including both endpoints and five budgets. A capped solve has $400+1+S$ continuous variables, one equality and $S+1$ inequalities before variable bounds. Measured times include matrix construction but exclude loading historical panels.
 
-\clearpage\sheet{appendixB}
+\clearpage\sheet{appendixC}
 \section{Supplementary tests and evidence}
 \subsection{A separate test using the previous auction list}
-Section~5.3 groups constraints by binding history. Here we test separately whether an earlier auction list identifies profitable exposures. Multiply each path sensitivity by its constraint's trailing class-average shadow price. Sum within three groups defined by the previous auction's listed families, unlisted constraints active in the last three estimation months, and other unlisted constraints. Within each class-month we regress profit on these sums, a constant and the current clearing price per hour, weighting by awarded MW and capping variables at the first and 99th percentiles.
+Section~\ref{sec:money} groups constraints by binding history. Here we test separately whether an earlier auction list identifies profitable exposures. Multiply each path sensitivity by its constraint's trailing class-average shadow price. Sum within three groups defined by the previous auction's listed families, unlisted constraints active in the last three estimation months, and other unlisted constraints. Within each class-month we regress profit on these sums, a constant and the current clearing price per hour, weighting by awarded MW and capping variables at the first and 99th percentiles.
 
 The contrast between recently omitted and listed slopes averages 0.095 in 2021--24 ($t=1.09$), failing the prespecified $t\ge2.5$ hurdle. It is 0.264 in 2025 ($t=2.00$, $p=0.070$). The contrast measures profit per dollar of historical exposure. The twelve-month estimate is imprecise, and only this experiment family reserved 2025. Applying lagged slopes in 2022--25 produces a forecast $R^2$ of $-0.0166$ versus the expanding class mean, compared with $-0.0146$ for price alone. This result limits claims about predictability even with clearing information.
 
@@ -86,7 +184,7 @@ Same contrast & 2024--25 & $-.055$ & $-.30$ & .767\\\bottomrule
 \src{Monthly downside and portfolio outputs, \texttt{paired\_comparisons.csv}.}
 
 
-\clearpage\sheet{appendixC}
+\clearpage\sheet{appendixD}
 \section{Known-grid validation of the inverse estimator}
 Can a model reproduce prices while mismeasuring exposure? The course's Texas2k series25 case supplies the network needed to check both quantities. We solve a lossless dispatch every 25th hour of 2025 for 2,751 buses, 5,344 branches and 1,099 generators. We use hourly demand and renewable availability, linear fuel costs, zero minimum output and no storage. Load shedding costs \$10,000/MWh. None of the 351 solves shed load. The run took 290 seconds on the machine in Section 4.
 
